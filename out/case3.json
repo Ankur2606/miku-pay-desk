@@ -1,0 +1,94 @@
+{
+ "input": {
+  "format": "voice",
+  "language": "hi",
+  "text": " नमस्ते मैंने कल ATM से 2000 रुपए निकालने की कोशिश की थी पैसे मेरे खाते से कट गए लेकिन कैश मशीन से नहीं निकला कृप्या मदद कीजिए"
+ },
+ "fields": {
+  "amount": 2000,
+  "date": "2026-12-04",
+  "merchant": null,
+  "utr": null,
+  "error_code": null,
+  "bank": null,
+  "rail_hint": "atm",
+  "source": {
+   "amount": "regex",
+   "date": "regex"
+  }
+ },
+ "match": {
+  "status": "AMBIGUOUS",
+  "confidence": 0.889,
+  "matched_txn": null,
+  "candidates": [
+   {
+    "id": "T-9007",
+    "confidence": 0.889,
+    "embedding": 0.615,
+    "rerank": null,
+    "why": "amount + date"
+   },
+   {
+    "id": "T-9003",
+    "confidence": 0.624,
+    "embedding": 0.619,
+    "rerank": null,
+    "why": "amount"
+   },
+   {
+    "id": "T-9010",
+    "confidence": 0.417,
+    "embedding": 0.495,
+    "rerank": null,
+    "why": "date"
+   }
+  ]
+ },
+ "decision": {
+  "action": "ASK",
+  "reason": "Two ledger entries fit what the customer said. The agent asks which one.",
+  "options": [
+   {
+    "id": "T-9003",
+    "date": "2026-12-01",
+    "amount": 2000,
+    "status": "debited_failed"
+   },
+   {
+    "id": "T-9007",
+    "date": "2026-12-04",
+    "amount": 2000,
+    "status": "success"
+   }
+  ],
+  "needs_approval": false
+ },
+ "reply": {
+  "lang": "hi",
+  "text": "आपके खाते में दो भुगतान दर्ज हैं। 1 दिसंबर को 2000 रुपये का ट्रांज़ैक्शन असफल रहा, जबकि 4 दिसंबर को 2000 रुपये सफलतापूर्वक कट गए। कृपया बताएं कि आप किस लेनदेन के बारे में पूछना चाहते हैं?",
+  "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
+  "guard": {
+   "model": "Qwen/Qwen3Guard-Gen-4B",
+   "model_verdict": "safe",
+   "model_raw": "Safety: Safe Categories: None Refusal: Yes",
+   "rule_issues": [],
+   "blocked": false
+  }
+ },
+ "approval": {
+  "required": false,
+  "state": "not needed"
+ },
+ "trace": [
+  "voice note -> SIE speech to text (openai/whisper-large-v3-turbo): \" नमस्ते मैंने कल ATM से 2000 रुपए निकालने की कोशिश की थी पैसे मेरे खाते से कट गए लेकिन कैश\"",
+  "extract -> SIE entity model (urchade/gliner_multi-v2.1): 3 entities",
+  "match: SIE unavailable (SIE 404 {\"detail\":{\"code\":\"MODEL_NOT_FOUND\",\"message\":\"Model), field agreement only",
+  "match: T-9007 and T-9003 are both plausible, asking instead of picking",
+  "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
+ ],
+ "meta": {
+  "ms": 4759,
+  "sie_calls": 5
+ }
+}

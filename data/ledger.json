@@ -1,0 +1,190 @@
+{
+ "customer": {
+  "id": "C-1042",
+  "name": "Rohan Verma",
+  "phone_last4": "4417",
+  "preferred_language": "hinglish"
+ },
+ "today": "2026-12-05",
+ "note": "[SYNTHETIC] ledger for demo. Names, amounts and reference numbers are invented.",
+ "merchants": [
+  {
+   "id": "M-01",
+   "name": "Chai Point",
+   "aliases": [
+    "chai pt",
+    "chaipoint",
+    "chai point cafe",
+    "cp"
+   ]
+  },
+  {
+   "id": "M-02",
+   "name": "Sharma Electrical Works",
+   "aliases": [
+    "sharma electrical",
+    "sharma electricals",
+    "sharma ji electrical",
+    "sharma bijli"
+   ]
+  },
+  {
+   "id": "M-03",
+   "name": "Zomato",
+   "aliases": [
+    "zomato",
+    "zomato online",
+    "zom"
+   ]
+  },
+  {
+   "id": "M-04",
+   "name": "BigBasket",
+   "aliases": [
+    "big basket",
+    "bb daily",
+    "bigbasket"
+   ]
+  },
+  {
+   "id": "M-05",
+   "name": "Airtel Prepaid",
+   "aliases": [
+    "airtel",
+    "airtel recharge"
+   ]
+  },
+  {
+   "id": "M-06",
+   "name": "Shree Kirana Store",
+   "aliases": [
+    "kirana",
+    "shree kirana",
+    "kirane wale"
+   ]
+  },
+  {
+   "id": "M-07",
+   "name": "HDFC ATM",
+   "aliases": [
+    "atm",
+    "hdfc atm",
+    "cash",
+    "nakad"
+   ]
+  }
+ ],
+ "transactions": [
+  {
+   "id": "T-9001",
+   "date": "2026-11-27",
+   "rail": "upi_transfer",
+   "amount": 12500,
+   "merchant_id": "M-02",
+   "utr": "633100412877",
+   "bank": "HDFC",
+   "status": "debited_failed",
+   "note": "Debited from customer, beneficiary not credited, no reversal yet"
+  },
+  {
+   "id": "T-9002",
+   "date": "2026-11-29",
+   "rail": "upi_merchant",
+   "amount": 349,
+   "merchant_id": "M-01",
+   "utr": "633310998120",
+   "bank": "HDFC",
+   "status": "success",
+   "note": ""
+  },
+  {
+   "id": "T-9003",
+   "date": "2026-12-01",
+   "rail": "atm",
+   "amount": 2000,
+   "merchant_id": "M-07",
+   "utr": "ATM0012204",
+   "bank": "HDFC",
+   "status": "debited_failed",
+   "note": "Cash not dispensed, debit not reversed"
+  },
+  {
+   "id": "T-9004",
+   "date": "2026-12-02",
+   "rail": "upi_merchant",
+   "amount": 1899,
+   "merchant_id": "M-03",
+   "utr": "633661207745",
+   "bank": "HDFC",
+   "status": "declined",
+   "code": "K1",
+   "note": "Declined by remitter risk engine"
+  },
+  {
+   "id": "T-9005",
+   "date": "2026-12-03",
+   "rail": "upi_merchant",
+   "amount": 349,
+   "merchant_id": "M-01",
+   "utr": "633770551203",
+   "bank": "HDFC",
+   "status": "debited_failed",
+   "note": "Merchant got no confirmation"
+  },
+  {
+   "id": "T-9006",
+   "date": "2026-12-03",
+   "rail": "upi_merchant",
+   "amount": 742,
+   "merchant_id": "M-04",
+   "utr": "633771004488",
+   "bank": "HDFC",
+   "status": "success",
+   "note": ""
+  },
+  {
+   "id": "T-9007",
+   "date": "2026-12-04",
+   "rail": "atm",
+   "amount": 2000,
+   "merchant_id": "M-07",
+   "utr": "ATM0012577",
+   "bank": "HDFC",
+   "status": "success",
+   "note": ""
+  },
+  {
+   "id": "T-9008",
+   "date": "2026-12-04",
+   "rail": "upi_merchant",
+   "amount": 299,
+   "merchant_id": "M-05",
+   "utr": "633881230964",
+   "bank": "HDFC",
+   "status": "success",
+   "note": ""
+  },
+  {
+   "id": "T-9009",
+   "date": "2026-11-30",
+   "rail": "upi_merchant",
+   "amount": 560,
+   "merchant_id": "M-06",
+   "utr": "633441877301",
+   "bank": "HDFC",
+   "status": "debited_failed",
+   "note": "Merchant got no confirmation"
+  },
+  {
+   "id": "T-9010",
+   "date": "2026-12-04",
+   "rail": "upi_transfer",
+   "amount": 1500,
+   "merchant_id": "M-06",
+   "utr": "633882001654",
+   "bank": "HDFC",
+   "status": "success",
+   "note": ""
+  }
+ ]
+}

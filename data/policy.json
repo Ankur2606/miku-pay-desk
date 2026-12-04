@@ -1,0 +1,34 @@
+{
+ "source": "[REAL] RBI/2019-20/67, 20 Sep 2019. https://www.rbi.org.in/commonman/Upload/English/Notification/PDFs/CIRCULAR677EC931A7A65E4D99AA957D8E85BC0A2A.PDF",
+ "rails": {
+  "upi_transfer": {
+   "label": "UPI transfer, debited but beneficiary not credited",
+   "tat_days": 1,
+   "per_day": 100
+  },
+  "upi_merchant": {
+   "label": "UPI merchant payment, debited but merchant got no confirmation",
+   "tat_days": 5,
+   "per_day": 100
+  },
+  "imps": {
+   "label": "IMPS, debited but beneficiary not credited",
+   "tat_days": 1,
+   "per_day": 100
+  },
+  "atm": {
+   "label": "ATM, debited but cash not dispensed",
+   "tat_days": 5,
+   "per_day": 100
+  }
+ },
+ "house_rules": {
+  "approval_over_inr": 10000,
+  "note": "[SYNTHETIC] house rules of the demo desk. Anything that moves money or pays compensation waits for a person. Declines with a fraud code (K1, 59, ZI) are never explained to the customer and go to the fraud team."
+ },
+ "fraud_codes": [
+  "K1",
+  "59",
+  "ZI"
+ ]
+}

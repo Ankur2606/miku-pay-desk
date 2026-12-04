@@ -1,0 +1,73 @@
+{
+ "input": {
+  "format": "image",
+  "language": "en",
+  "text": "Payment failed\n\n₹ 1,899.00\nDeclined: transaction not allowed\n\nTo Zomato Online\nDate 02 Dec 2026, 8:41 PM\nFrom HDFC Bank ****4417\nUPI Ref No. 633661207745\nError code K1\nStatus Failed\n\nMoney, if debited, returns in 5 working days"
+ },
+ "fields": {
+  "amount": 1899,
+  "date": "2026-12-00",
+  "merchant": null,
+  "utr": "633661207745",
+  "error_code": "K1",
+  "bank": "HDFC Bank",
+  "rail_hint": "upi",
+  "source": {
+   "amount": "regex",
+   "utr": "regex",
+   "error_code": "regex",
+   "date": "regex",
+   "bank": "sie:urchade/gliner_multi-v2.1"
+  }
+ },
+ "match": {
+  "status": "MATCH",
+  "confidence": 0.99,
+  "matched_txn": "T-9004",
+  "candidates": [
+   {
+    "id": "T-9004",
+    "confidence": 0.99,
+    "why": "exact UPI reference"
+   }
+  ]
+ },
+ "decision": {
+  "txn": "T-9004",
+  "merchant": "Zomato",
+  "date": "2026-12-02",
+  "amount": 1899,
+  "ledger_status": "declined",
+  "rail": "upi_merchant",
+  "action": "HOLD_FRAUD",
+  "rule": "house rule: declines with fraud codes are not explained and go to the fraud team",
+  "code": "K1",
+  "needs_approval": true
+ },
+ "reply": {
+  "lang": "en",
+  "text": "We placed a hold on your 1899 Zomato transaction from December 2, 2026. I cannot take this further myself. I have passed it to our specialist team, and they will contact you.",
+  "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
+  "guard": {
+   "model": "Qwen/Qwen3Guard-Gen-4B",
+   "model_verdict": "safe",
+   "model_raw": "Safety: Safe Categories: None Refusal: Yes",
+   "rule_issues": [],
+   "blocked": false
+  }
+ },
+ "approval": {
+  "required": true,
+  "state": "waiting for a person"
+ },
+ "trace": [
+  "photo -> SIE OCR (zai-org/GLM-OCR), 227 characters read",
+  "extract -> SIE entity model (urchade/gliner_multi-v2.1): 3 entities",
+  "match: exact reference number 633661207745 -> T-9004",
+  "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
+ ],
+ "meta": {
+  "ms": 2497,
+  "sie_calls": 4
+ }
+}

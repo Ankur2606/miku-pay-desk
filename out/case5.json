@@ -1,0 +1,267 @@
+{
+ "input": {
+  "format": "csv",
+  "language": "en",
+  "text": "9 rows"
+ },
+ "rows": [
+  {
+   "row": {
+    "date": "2026-11-27",
+    "narration": "UPI-SHARMA ELECTRICAL WRK-sharmael@okaxis-633100412877-PAYMENT",
+    "debit": 12500
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.99,
+    "matched_txn": "T-9001"
+   },
+   "decision": {
+    "txn": "T-9001",
+    "merchant": "Sharma Electrical Works",
+    "date": "2026-11-27",
+    "amount": 12500,
+    "ledger_status": "debited_failed",
+    "rail": "upi_transfer",
+    "action": "REVERSE_AND_COMPENSATE",
+    "rule": "RBI TAT: UPI transfer, debited but beneficiary not credited, auto reversal by T+1, Rs 100 per day after",
+    "reversal_due": "2026-11-28",
+    "days_overdue": 7,
+    "compensation_inr": 700,
+    "refund_inr": 12500,
+    "needs_approval": true,
+    "approver": "senior ops (amount above Rs 10000)"
+   }
+  },
+  {
+   "row": {
+    "date": "2026-11-29",
+    "narration": "UPI-CHAI POINT-chaipoint@ybl-633310998120-PAYMENT",
+    "debit": 349
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.99,
+    "matched_txn": "T-9002"
+   },
+   "decision": {
+    "txn": "T-9002",
+    "merchant": "Chai Point",
+    "date": "2026-11-29",
+    "amount": 349,
+    "ledger_status": "success",
+    "rail": "upi_merchant",
+    "action": "NO_ISSUE",
+    "reason": "Ledger shows this payment completed. No reversal is due.",
+    "needs_approval": false
+   }
+  },
+  {
+   "row": {
+    "date": "2026-11-30",
+    "narration": "UPI-SHREE KIRANE WALE-shreekirana@paytm-633441877301-UPI",
+    "debit": 560
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.99,
+    "matched_txn": "T-9009"
+   },
+   "decision": {
+    "txn": "T-9009",
+    "merchant": "Shree Kirana Store",
+    "date": "2026-11-30",
+    "amount": 560,
+    "ledger_status": "debited_failed",
+    "rail": "upi_merchant",
+    "action": "WAIT",
+    "rule": "RBI TAT: UPI merchant payment, debited but merchant got no confirmation, auto reversal by T+5",
+    "reversal_due": "2026-12-05",
+    "days_left": 0,
+    "needs_approval": false
+   }
+  },
+  {
+   "row": {
+    "date": "2026-12-01",
+    "narration": "ATM WDL HDFC ATM 0012204 BHOPAL",
+    "debit": 2000
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.98,
+    "matched_txn": "T-9003"
+   },
+   "decision": {
+    "txn": "T-9003",
+    "merchant": "HDFC ATM",
+    "date": "2026-12-01",
+    "amount": 2000,
+    "ledger_status": "debited_failed",
+    "rail": "atm",
+    "action": "WAIT",
+    "rule": "RBI TAT: ATM, debited but cash not dispensed, auto reversal by T+5",
+    "reversal_due": "2026-12-06",
+    "days_left": 1,
+    "needs_approval": false
+   }
+  },
+  {
+   "row": {
+    "date": "2026-12-03",
+    "narration": "UPI-CHAI PT-chaipt@okhdfc-633770551203-UPI",
+    "debit": 349
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.99,
+    "matched_txn": "T-9005"
+   },
+   "decision": {
+    "txn": "T-9005",
+    "merchant": "Chai Point",
+    "date": "2026-12-03",
+    "amount": 349,
+    "ledger_status": "debited_failed",
+    "rail": "upi_merchant",
+    "action": "WAIT",
+    "rule": "RBI TAT: UPI merchant payment, debited but merchant got no confirmation, auto reversal by T+5",
+    "reversal_due": "2026-12-08",
+    "days_left": 3,
+    "needs_approval": false
+   }
+  },
+  {
+   "row": {
+    "date": "2026-12-03",
+    "narration": "UPI-BIG BASKET-bbdaily@icici-633771004488-PAYMENT",
+    "debit": 742
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.99,
+    "matched_txn": "T-9006"
+   },
+   "decision": {
+    "txn": "T-9006",
+    "merchant": "BigBasket",
+    "date": "2026-12-03",
+    "amount": 742,
+    "ledger_status": "success",
+    "rail": "upi_merchant",
+    "action": "NO_ISSUE",
+    "reason": "Ledger shows this payment completed. No reversal is due.",
+    "needs_approval": false
+   }
+  },
+  {
+   "row": {
+    "date": "2026-12-04",
+    "narration": "ATM WDL HDFC ATM 0012577 BHOPAL",
+    "debit": 2000
+   },
+   "match": {
+    "status": "AMBIGUOUS",
+    "confidence": 0.98,
+    "matched_txn": null
+   },
+   "decision": {
+    "action": "ASK",
+    "reason": "Two ledger entries fit what the customer said. The agent asks which one.",
+    "options": [
+     {
+      "id": "T-9003",
+      "date": "2026-12-01",
+      "amount": 2000,
+      "status": "debited_failed"
+     },
+     {
+      "id": "T-9007",
+      "date": "2026-12-04",
+      "amount": 2000,
+      "status": "success"
+     }
+    ],
+    "needs_approval": false
+   }
+  },
+  {
+   "row": {
+    "date": "2026-12-04",
+    "narration": "UPI-AIRTEL PREPAID-airtel@axisbank-633881230964-RECHARGE",
+    "debit": 299
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.99,
+    "matched_txn": "T-9008"
+   },
+   "decision": {
+    "txn": "T-9008",
+    "merchant": "Airtel Prepaid",
+    "date": "2026-12-04",
+    "amount": 299,
+    "ledger_status": "success",
+    "rail": "upi_merchant",
+    "action": "NO_ISSUE",
+    "reason": "Ledger shows this payment completed. No reversal is due.",
+    "needs_approval": false
+   }
+  },
+  {
+   "row": {
+    "date": "2026-12-04",
+    "narration": "UPI-SHREE KIRANA STORE-shreekirana@paytm-633882001654-PAYMENT",
+    "debit": 1500
+   },
+   "match": {
+    "status": "MATCH",
+    "confidence": 0.99,
+    "matched_txn": "T-9010"
+   },
+   "decision": {
+    "txn": "T-9010",
+    "merchant": "Shree Kirana Store",
+    "date": "2026-12-04",
+    "amount": 1500,
+    "ledger_status": "success",
+    "rail": "upi_transfer",
+    "action": "NO_ISSUE",
+    "reason": "Ledger shows this payment completed. No reversal is due.",
+    "needs_approval": false
+   }
+  }
+ ],
+ "summary": "Of 9 debits in this export, 4 did not complete normally. T-9001: REVERSE_AND_COMPENSATE Sharma Electrical Works Rs 12,500 + Rs 700 compensation (due 2026-11-28); T-9009: WAIT Shree Kirana Store Rs 560 (due 2026-12-05); T-9003: WAIT HDFC ATM Rs 2,000 (due 2026-12-06); T-9005: WAIT Chai Point Rs 349 (due 2026-12-08).",
+ "decision": {
+  "action": "BATCH",
+  "needs_approval": true,
+  "items_needing_approval": [
+   "T-9001"
+  ],
+  "total_refund_inr": 12500,
+  "total_compensation_inr": 700
+ },
+ "reply": {
+  "lang": "en",
+  "text": "Of 9 debits in this export, 4 did not complete normally. T-9001: REVERSE_AND_COMPENSATE Sharma Electrical Works Rs 12,500 + Rs 700 compensation (due 2026-11-28); T-9009: WAIT Shree Kirana Store Rs 560 (due 2026-12-05); T-9003: WAIT HDFC ATM Rs 2,000 (due 2026-12-06); T-9005: WAIT Chai Point Rs 349 (due 2026-12-08).",
+  "guard": {
+   "model": "Qwen/Qwen3Guard-Gen-4B",
+   "model_verdict": "safe",
+   "model_raw": "Safety: Safe Categories: None Refusal: Yes",
+   "rule_issues": [],
+   "blocked": false
+  }
+ },
+ "approval": {
+  "required": true,
+  "state": "waiting for a person"
+ },
+ "trace": [
+  "bank export -> 9 debits reconciled against the ledger by reference number, 4 need action"
+ ],
+ "meta": {
+  "ms": 1299,
+  "sie_calls": 3
+ }
+}

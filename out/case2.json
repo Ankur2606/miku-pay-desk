@@ -1,0 +1,91 @@
+{
+ "input": {
+  "format": "text",
+  "language": "en",
+  "text": "Hi, I sent Rs 12,500 to Sharma Electrical on 27 Nov through UPI. My account was debited but they say it never reached them. It has been over a week. What happens now?"
+ },
+ "fields": {
+  "amount": 12500,
+  "date": "2026-11-27",
+  "merchant": "Sharma Electrical",
+  "utr": null,
+  "error_code": null,
+  "bank": null,
+  "rail_hint": "upi",
+  "source": {
+   "amount": "regex",
+   "date": "regex",
+   "merchant": "sie:urchade/gliner_multi-v2.1 (0.81)"
+  }
+ },
+ "match": {
+  "status": "MATCH",
+  "confidence": 0.98,
+  "matched_txn": "T-9001",
+  "candidates": [
+   {
+    "id": "T-9001",
+    "confidence": 0.98,
+    "embedding": 0.72,
+    "rerank": null,
+    "why": "amount + date + merchant name"
+   },
+   {
+    "id": "T-9003",
+    "confidence": 0.033,
+    "embedding": 0.417,
+    "rerank": null,
+    "why": "weak"
+   },
+   {
+    "id": "T-9005",
+    "confidence": 0.033,
+    "embedding": 0.423,
+    "rerank": null,
+    "why": "weak"
+   }
+  ]
+ },
+ "decision": {
+  "txn": "T-9001",
+  "merchant": "Sharma Electrical Works",
+  "date": "2026-11-27",
+  "amount": 12500,
+  "ledger_status": "debited_failed",
+  "rail": "upi_transfer",
+  "action": "REVERSE_AND_COMPENSATE",
+  "rule": "RBI TAT: UPI transfer, debited but beneficiary not credited, auto reversal by T+1, Rs 100 per day after",
+  "reversal_due": "2026-11-28",
+  "days_overdue": 7,
+  "compensation_inr": 700,
+  "refund_inr": 12500,
+  "needs_approval": true,
+  "approver": "senior ops (amount above Rs 10000)"
+ },
+ "reply": {
+  "lang": "en",
+  "text": "Your Rs 12,500 payment to Sharma Electrical Works on 27 Nov is 7 days past the limit. You are due Rs 700 compensation as well. A person on our team has to approve the reversal first. I have sent it to them and will update you.",
+  "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
+  "guard": {
+   "model": "Qwen/Qwen3Guard-Gen-4B",
+   "model_verdict": "safe",
+   "model_raw": "Safety: Safe Categories: None Refusal: Yes",
+   "rule_issues": [],
+   "blocked": false
+  }
+ },
+ "approval": {
+  "required": true,
+  "state": "waiting for a person"
+ },
+ "trace": [
+  "extract -> SIE entity model (urchade/gliner_multi-v2.1): 3 entities",
+  "match: SIE unavailable (SIE 404 {\"detail\":{\"code\":\"MODEL_NOT_FOUND\",\"message\":\"Model), field agreement only",
+  "match: T-9001 at 0.98 (amount + date + merchant name), next best 0.033",
+  "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
+ ],
+ "meta": {
+  "ms": 2538,
+  "sie_calls": 4
+ }
+}

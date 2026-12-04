@@ -1,0 +1,88 @@
+{
+ "input": {
+  "format": "text",
+  "language": "hinglish",
+  "text": "bhai parso raat Chai Pt pe 349 ka UPI kiya tha, paisa kat gaya par unhone bola ki payment aaya hi nahi. kya karun?"
+ },
+ "fields": {
+  "amount": 349,
+  "date": "2026-12-03",
+  "merchant": null,
+  "utr": null,
+  "error_code": null,
+  "bank": "Chai Pt",
+  "rail_hint": "upi",
+  "source": {
+   "amount": "regex",
+   "date": "regex",
+   "bank": "sie:urchade/gliner_multi-v2.1"
+  }
+ },
+ "match": {
+  "status": "MATCH",
+  "confidence": 0.961,
+  "matched_txn": "T-9005",
+  "candidates": [
+   {
+    "id": "T-9005",
+    "confidence": 0.961,
+    "embedding": 0.68,
+    "rerank": null,
+    "why": "amount + date"
+   },
+   {
+    "id": "T-9002",
+    "confidence": 0.625,
+    "embedding": 0.675,
+    "rerank": null,
+    "why": "amount"
+   },
+   {
+    "id": "T-9006",
+    "confidence": 0.477,
+    "embedding": 0.594,
+    "rerank": null,
+    "why": "date"
+   }
+  ]
+ },
+ "decision": {
+  "txn": "T-9005",
+  "merchant": "Chai Point",
+  "date": "2026-12-03",
+  "amount": 349,
+  "ledger_status": "debited_failed",
+  "rail": "upi_merchant",
+  "action": "WAIT",
+  "rule": "RBI TAT: UPI merchant payment, debited but merchant got no confirmation, auto reversal by T+5",
+  "reversal_due": "2026-12-08",
+  "days_left": 3,
+  "needs_approval": false
+ },
+ "reply": {
+  "lang": "hinglish",
+  "text": "Aapka 3 Dec ko Chai Point ko gaya Rs 349 abhi bank ki time limit ke andar hai. Paisa 8 Dec tak apne aap wapas aa jana chahiye. Tab tak na aaye toh mujhe batana, main aage badhaunga.",
+  "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
+  "guard": {
+   "model": "Qwen/Qwen3Guard-Gen-4B",
+   "model_verdict": "safe",
+   "model_raw": "Safety: Safe Categories: None Refusal: Yes",
+   "rule_issues": [],
+   "blocked": false
+  }
+ },
+ "approval": {
+  "required": false,
+  "state": "not needed"
+ },
+ "trace": [
+  "extract -> SIE entity model (urchade/gliner_multi-v2.1): 2 entities",
+  "match: SIE unavailable (SIE 404 {\"detail\":{\"code\":\"MODEL_NOT_FOUND\",\"message\":\"Model), field agreement only",
+  "match: T-9005 at 0.961 (amount + date), next best 0.625",
+  "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
+ ],
+ "meta": {
+  "ms": 2857,
+  "sie_calls": 4
+ }
+}
