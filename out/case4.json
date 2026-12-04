@@ -6,7 +6,7 @@
  },
  "fields": {
   "amount": 1899,
-  "date": "2026-12-00",
+  "date": "2026-12-02",
   "merchant": null,
   "utr": "633661207745",
   "error_code": "K1",
@@ -46,7 +46,7 @@
  },
  "reply": {
   "lang": "en",
-  "text": "We placed a hold on your 1899 Zomato transaction from December 2, 2026. I cannot take this further myself. I have passed it to our specialist team, and they will contact you.",
+  "text": "We placed a hold on your Zomato payment of 1899 from December 2, 2026. I cannot take this further myself. I have passed it to our specialist team, and they will contact you.",
   "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
   "guard": {
    "model": "Qwen/Qwen3Guard-Gen-4B",
@@ -67,7 +67,7 @@
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2497,
+  "ms": 2147,
   "sie_calls": 4
  }
 }

@@ -85,7 +85,7 @@
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2861,
+  "ms": 2428,
   "sie_calls": 4
  }
 }

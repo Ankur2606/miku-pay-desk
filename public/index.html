@@ -80,6 +80,7 @@ $('#send').onclick=async()=>{
   if(f){const buf=new Uint8Array(await f.arrayBuffer());let s='';for(const x of buf)s+=String.fromCharCode(x);const kind=f.type.startsWith('audio')?'voice':'image';return run({kind,base64:btoa(s),filename:f.name,format:(f.name.split('.').pop()||'png').toLowerCase()})}
   const t=$('#t').value.trim();if(t)run({kind:'text',text:t});
 };
+const q=new URLSearchParams(location.search).get('run');if(q)run({sample:Number(q)});
 </script>
 </body>
 </html>

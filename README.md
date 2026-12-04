@@ -7,6 +7,8 @@
 
 Superlinked has permission to republish this project as an example.
 
+Screens and a 30 second walkthrough of the five cases: `docs/demo.mp4`, `docs/screens/`. It is a slideshow of the live UI, not a screen recording with narration.
+
 ## What it does with the five demo cases
 
 | # | Input | What the desk does |

@@ -69,7 +69,7 @@ export async function extractFields(text, today, trace, { useNer = true } = {}) 
   const code = text.match(/(?:error code|code)\D{0,6}\b([A-Z]{1,2}\d{0,2}|\d{2})\b/i);
   if (code) (f.error_code = code[1].toUpperCase()), (f.source.error_code = "regex");
   let m;
-  if ((m = text.match(/\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s*(\d{4}))?/i))) f.date = `${m[3] ?? today.slice(0, 4)}-${String(MON[m[2].toLowerCase()]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
+  if ((m = text.match(/(?<![\d.,])\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s*(\d{4}))?/i))) f.date = `${m[3] ?? today.slice(0, 4)}-${String(MON[m[2].toLowerCase()]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
   else if ((m = text.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})\b/))) f.date = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
   else if ((m = text.match(/\b(\d{4}-\d{2}-\d{2})\b/))) f.date = m[1];
   else if (/\bparso\b|day before yesterday|परसों/.test(lower)) f.date = addDays(today, -2);

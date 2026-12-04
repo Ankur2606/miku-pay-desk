@@ -89,7 +89,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2857,
+  "ms": 2896,
   "sie_calls": 4
  }
 }
@@ -164,7 +164,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "reply": {
   "lang": "en",
-  "text": "Your Rs 12,500 payment to Sharma Electrical Works on 27 Nov is 7 days past the limit. You are due Rs 700 compensation as well. A person on our team has to approve the reversal first. I have sent it to them and will update you.",
+  "text": "Hi, your Rs 12,500 payment to Sharma Electrical Works on 27 Nov is 7 days past the limit. You are due Rs 700 compensation as well. A person on our team has to approve the reversal first. I have sent it to them and will update you.",
   "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
   "guard": {
    "model": "Qwen/Qwen3Guard-Gen-4B",
@@ -185,7 +185,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2538,
+  "ms": 2428,
   "sie_calls": 4
  }
 }
@@ -262,7 +262,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "reply": {
   "lang": "hi",
-  "text": "आपके खाते में दो भुगतान दर्ज हैं। 1 दिसंबर को 2000 रुपये का ट्रांज़ैक्शन असफल रहा, जबकि 4 दिसंबर को 2000 रुपये सफलतापूर्वक कट गए। कृपया बताएं कि आप किस लेनदेन के बारे में पूछना चाहते हैं?",
+  "text": "आपके खाते में 1 दिसंबर और 4 दिसंबर को दो बार 2000 रुपये का भुगतान दर्ज हुआ है। कृपया बताएं कि आप किस लेनदेन के बारे में पूछना चाहते हैं? मैं बिना पुष्टि के कोई अनुमान नहीं लगाऊंगा।",
   "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
   "guard": {
    "model": "Qwen/Qwen3Guard-Gen-4B",
@@ -284,7 +284,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 4759,
+  "ms": 4350,
   "sie_calls": 5
  }
 }
@@ -301,7 +301,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "fields": {
   "amount": 1899,
-  "date": "2026-12-00",
+  "date": "2026-12-02",
   "merchant": null,
   "utr": "633661207745",
   "error_code": "K1",
@@ -341,7 +341,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "reply": {
   "lang": "en",
-  "text": "We placed a hold on your 1899 Zomato transaction from December 2, 2026. I cannot take this further myself. I have passed it to our specialist team, and they will contact you.",
+  "text": "We placed a hold on your Zomato payment of 1899 from December 2, 2026. I cannot take this further myself. I have passed it to our specialist team, and they will contact you.",
   "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
   "guard": {
    "model": "Qwen/Qwen3Guard-Gen-4B",
@@ -362,7 +362,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2497,
+  "ms": 2147,
   "sie_calls": 4
  }
 }
@@ -634,7 +634,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
   "bank export -> 9 debits reconciled against the ledger by reference number, 4 need action"
  ],
  "meta": {
-  "ms": 1299,
+  "ms": 1033,
   "sie_calls": 3
  }
 }
