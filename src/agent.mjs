@@ -4,10 +4,18 @@
 import { readFile } from "node:fs/promises";
 import { sie, cosine, MODELS, usage } from "./sie.mjs";
 
-const here = new URL("../data/", import.meta.url);
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+// Finds a project file whether run from the repo, or bundled inside a Netlify function.
+export const projectPath = (rel) => {
+  const roots = [process.env.LAMBDA_TASK_ROOT, process.cwd(), path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "/var/task"].filter(Boolean);
+  for (const r of roots) { const f = path.join(r, rel); if (existsSync(f)) return f; }
+  throw new Error("missing project file " + rel);
+};
 export const loadData = async () => ({
-  ledger: JSON.parse(await readFile(new URL("ledger.json", here), "utf8")),
-  policy: JSON.parse(await readFile(new URL("policy.json", here), "utf8")),
+  ledger: JSON.parse(await readFile(projectPath("data/ledger.json"), "utf8")),
+  policy: JSON.parse(await readFile(projectPath("data/policy.json"), "utf8")),
 });
 
 const DAY = 86400000;

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { loadData, handle } from "../../src/agent.mjs";
+import { loadData, handle, projectPath } from "../../src/agent.mjs";
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const hits = new Map();
@@ -23,7 +23,7 @@ export default async (req) => {
     if (b.sample) {
       const s = SAMPLES[b.sample];
       if (!s) return json({ error: "unknown sample" }, 400);
-      const f = new URL("../../cases/" + s.file, import.meta.url);
+      const f = projectPath("cases/" + s.file);
       input = s.kind === "text" || s.kind === "csv" ? { kind: s.kind, text: (await readFile(f, "utf8")).trim() } : { kind: s.kind, buffer: await readFile(f), filename: s.file, format: s.format, language: "hi" };
     } else if (b.kind === "text" || b.kind === "csv") {
       if (typeof b.text !== "string" || b.text.length > 20000) return json({ error: "text missing or too long" }, 400);
