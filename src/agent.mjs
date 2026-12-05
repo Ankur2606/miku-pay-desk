@@ -134,7 +134,7 @@ export async function matchLedger(fields, text, ledger, trace) {
   const [a, b] = scored;
   const cands = scored.slice(0, 3).map(({ txn, ...c }) => c);
   // the customer reports a problem: if the best row succeeded but a same amount row failed, do not guess which one they mean
-  const contradict = a.txn.status === "success" && scored.find((s) => s !== a && PROBLEM.has(s.txn.status) && s.txn.amount === a.txn.amount && s.txn.merchant_id === a.txn.merchant_id);
+  const contradict = a.txn.status === "success" ? (scored.find((s) => s !== a && PROBLEM.has(s.txn.status) && s.txn.amount === a.txn.amount && s.txn.merchant_id === a.txn.merchant_id) ?? null) : null;
   if (a.confidence < 0.4) { trace.push(`match: best candidate ${a.id} only ${a.confidence}, no match`); return { status: "NO_MATCH", confidence: a.confidence, candidates: cands }; }
   if (contradict || (b && a.confidence - b.confidence < 0.1 && b.confidence > 0.4)) {
     const other = contradict ?? b;
@@ -149,7 +149,11 @@ export async function matchLedger(fields, text, ledger, trace) {
 export function decide(match, policy, ledger) {
   const today = ledger.today;
   if (match.status === "NO_MATCH") return { action: "ASK", reason: "No ledger entry matches with enough confidence. The agent does not pick one.", needs_approval: false };
-  if (match.status === "AMBIGUOUS") return { action: "ASK", reason: "Two ledger entries fit what the customer said. The agent asks which one.", options: match.options.map((t) => ({ id: t.id, date: t.date, amount: t.amount, status: t.status })), needs_approval: false };
+  if (match.status === "AMBIGUOUS") {
+    const opts = (match.options ?? []).filter(Boolean).map((t) => ({ id: t.id, date: t.date, amount: t.amount, status: t.status }));
+    if (opts.length < 2) return { action: "ASK", reason: "The close matches could not be read cleanly. The agent asks for the reference number instead of picking.", needs_approval: false };
+    return { action: "ASK", reason: "Two ledger entries fit what the customer said. The agent asks which one.", options: opts, needs_approval: false };
+  }
   const t = match.txn, m = merchantOf(ledger, t);
   const base = { txn: t.id, merchant: m.name, date: t.date, amount: t.amount, ledger_status: t.status, rail: t.rail, ...(t.status === "debited" ? { basis: "customer says it failed; the statement shows a debit and no reversal" } : {}) };
   if (t.status === "declined" && policy.fraud_codes.includes(t.code)) return { ...base, action: "HOLD_FRAUD", rule: "house rule: declines with fraud codes are not explained and go to the fraud team", code: t.code, needs_approval: true };

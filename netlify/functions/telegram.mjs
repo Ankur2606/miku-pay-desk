@@ -29,7 +29,7 @@ async function getFile(fileId) {
 const send = (chatId, text) => tg("sendMessage", { chat_id: chatId, text });
 
 const WELCOME = [
-  "Namaste! This is the miku Pay Desk demo.",
+  "Namaste! This is miku Pay Desk.",
   "Send me a message about a failed or stuck payment: plain text, a voice note, or a photo of the receipt.",
   "I will find the payment, check the RBI refund timeline and answer in your language. A person approves anything that moves money.",
 ].join("\n");
@@ -50,14 +50,14 @@ export default async (req) => {
       if (msg.text.startsWith("/start")) { await send(chatId, WELCOME); return json({ ok: true, replied: "welcome" }); }
       input = { kind: "text", text: msg.text.slice(0, 20000) };
     } else if (msg.voice) {
-      if ((msg.voice.file_size ?? 0) > 4_000_000) { await send(chatId, "That voice note is too large for the demo. Keep it under 4 MB."); return json({ ok: true, rejected: "too large" }); }
+      if ((msg.voice.file_size ?? 0) > 4_000_000) { await send(chatId, "That voice note is too large. Keep it under 4 MB."); return json({ ok: true, rejected: "too large" }); }
       input = { kind: "voice", buffer: await getFile(msg.voice.file_id), filename: "voice.oga", language: "hi" };
     } else if (msg.photo?.length) {
       const p = msg.photo[msg.photo.length - 1];
-      if ((p.file_size ?? 0) > 4_000_000) { await send(chatId, "That photo is too large for the demo. Keep it under 4 MB."); return json({ ok: true, rejected: "too large" }); }
+      if ((p.file_size ?? 0) > 4_000_000) { await send(chatId, "That photo is too large. Keep it under 4 MB."); return json({ ok: true, rejected: "too large" }); }
       input = { kind: "image", buffer: await getFile(p.file_id), format: "jpg" };
     } else if (msg.document && /csv|text/.test(msg.document.mime_type ?? "")) {
-      if ((msg.document.file_size ?? 0) > 1_000_000) { await send(chatId, "That file is too large for the demo. Keep it under 1 MB."); return json({ ok: true, rejected: "too large" }); }
+      if ((msg.document.file_size ?? 0) > 1_000_000) { await send(chatId, "That file is too large. Keep it under 1 MB."); return json({ ok: true, rejected: "too large" }); }
       input = { kind: "csv", text: (await getFile(msg.document.file_id)).toString("utf8") };
     } else {
       await send(chatId, "Send text, a voice note, a photo of the receipt, or a bank export CSV.");
