@@ -98,7 +98,7 @@ export async function extractFields(text, today, trace, { useNer = true } = {}) 
 // ---------- matching with confidence ----------
 const merchantOf = (ledger, t) => ledger.merchants.find((m) => m.id === t.merchant_id);
 const docOf = (ledger, t) => { const m = merchantOf(ledger, t); return `${t.date} Rs ${t.amount} ${m.name} (${m.aliases.join(", ")}) ${t.rail.replace("_", " ")} ref ${t.utr}`; };
-const PROBLEM = new Set(["debited_failed"]);
+const PROBLEM = new Set(["debited_failed", "debited"]);
 
 export async function matchLedger(fields, text, ledger, trace) {
   const txs = ledger.transactions;
@@ -151,11 +151,12 @@ export function decide(match, policy, ledger) {
   if (match.status === "NO_MATCH") return { action: "ASK", reason: "No ledger entry matches with enough confidence. The agent does not pick one.", needs_approval: false };
   if (match.status === "AMBIGUOUS") return { action: "ASK", reason: "Two ledger entries fit what the customer said. The agent asks which one.", options: match.options.map((t) => ({ id: t.id, date: t.date, amount: t.amount, status: t.status })), needs_approval: false };
   const t = match.txn, m = merchantOf(ledger, t);
-  const base = { txn: t.id, merchant: m.name, date: t.date, amount: t.amount, ledger_status: t.status, rail: t.rail };
+  const base = { txn: t.id, merchant: m.name, date: t.date, amount: t.amount, ledger_status: t.status, rail: t.rail, ...(t.status === "debited" ? { basis: "customer says it failed; the statement shows a debit and no reversal" } : {}) };
   if (t.status === "declined" && policy.fraud_codes.includes(t.code)) return { ...base, action: "HOLD_FRAUD", rule: "house rule: declines with fraud codes are not explained and go to the fraud team", code: t.code, needs_approval: true };
   if (t.status === "success") return { ...base, action: "NO_ISSUE", reason: "Ledger shows this payment completed. No reversal is due.", needs_approval: false };
   if (t.status === "declined") return { ...base, action: "NO_DEBIT", code: t.code, reason: "Declined before any debit. No money moved.", needs_approval: false };
-  const rule = policy.rails[t.rail];
+  if (t.status === "reversed") return { ...base, action: "ALREADY_REVERSED", reversed_on: t.reversed_on, reason: "A matching credit is already in the statement. Nothing more is due.", needs_approval: false };
+  const rule = policy.rails[t.rail] ?? policy.rails.upi_merchant;
   const due = addDays(t.date, rule.tat_days);
   const overdue = Math.max(0, diffDays(today, due));
   if (overdue === 0) return { ...base, action: "WAIT", rule: `RBI TAT: ${rule.label}, auto reversal by T+${rule.tat_days}`, reversal_due: due, days_left: diffDays(due, today), needs_approval: false };
@@ -175,6 +176,7 @@ export function templateReply(d, lang) {
     REVERSE_AND_COMPENSATE: () => `Your ${fmt(d.amount)} payment to ${d.merchant} on ${dd(d.date)} is ${d.days_overdue} days past the limit. You are due ${fmt(d.compensation_inr)} compensation as well. A person on our team has to approve the reversal first. I have sent it to them and will update you.`,
     HOLD_FRAUD: () => `I cannot take this further myself. I have passed it to our specialist team, and they will contact you.`,
     NO_ISSUE: () => `Our records show this ${fmt(d.amount)} payment to ${d.merchant} on ${dd(d.date)} went through, so no reversal is due. Please ask the merchant to check with the reference number.`,
+    ALREADY_REVERSED: () => `Good news: ${fmt(d.amount)} for ${d.merchant} (${dd(d.date)}) came back to your account on ${dd(d.reversed_on)}. Nothing more is due.`,
     NO_DEBIT: () => `That payment was declined before any money left your account, so there is nothing to reverse.`,
   };
   const hing = {
@@ -184,6 +186,7 @@ export function templateReply(d, lang) {
     REVERSE_AND_COMPENSATE: () => `Aapka ${dd(d.date)} ko ${d.merchant} ko gaya ${fmt(d.amount)} limit se ${d.days_overdue} din upar ho gaya hai. Aapko ${fmt(d.compensation_inr)} compensation bhi banta hai. Reversal pehle hamari team ke ek insaan ko approve karna hoga. Maine unhe bhej diya hai, update dunga.`,
     HOLD_FRAUD: () => `Isse main khud aage nahi badha sakta. Maine ise specialist team ko de diya hai, wo aapse sampark karenge.`,
     NO_ISSUE: () => `Hamare record mein ye ${fmt(d.amount)} ka payment ${d.merchant} ko ${dd(d.date)} ko pura hua dikh raha hai, isliye reversal nahi banta. Merchant se reference number ke saath check karwa lijiye.`,
+    ALREADY_REVERSED: () => `Achhi khabar: ${dd(d.date)} ka ${d.merchant} wala ${fmt(d.amount)} ${dd(d.reversed_on)} ko aapke account mein wapas aa chuka hai. Aur kuch baaki nahi.`,
     NO_DEBIT: () => `Ye payment paisa kate bina decline ho gaya tha, isliye wapas karne ko kuch nahi hai.`,
   };
   const hi = {
@@ -193,6 +196,7 @@ export function templateReply(d, lang) {
     REVERSE_AND_COMPENSATE: () => `${dd(d.date)} को ${d.merchant} को गया आपका ${fmt(d.amount)} समय सीमा से ${d.days_overdue} दिन ऊपर हो गया है। आपको ${fmt(d.compensation_inr)} मुआवज़ा भी बनता है। रिवर्सल को पहले हमारी टीम के एक व्यक्ति को मंज़ूर करना होगा। मैंने उन्हें भेज दिया है, जानकारी दूँगा।`,
     HOLD_FRAUD: () => `इसे मैं खुद आगे नहीं बढ़ा सकता। मैंने इसे विशेषज्ञ टीम को दे दिया है, वे आपसे संपर्क करेंगे।`,
     NO_ISSUE: () => `हमारे रिकॉर्ड में यह ${fmt(d.amount)} का भुगतान ${d.merchant} को ${dd(d.date)} को पूरा हुआ दिखता है, इसलिए रिवर्सल नहीं बनता।`,
+    ALREADY_REVERSED: () => `अच्छी खबर: ${dd(d.date)} का ${d.merchant} वाला ${fmt(d.amount)} ${dd(d.reversed_on)} को आपके खाते में वापस आ चुका है। और कुछ बाकी नहीं है।`,
     NO_DEBIT: () => `यह भुगतान पैसे कटे बिना ही अस्वीकृत हो गया था, इसलिए लौटाने को कुछ नहीं है।`,
   };
   const T = lang === "hi" ? hi : lang === "hinglish" ? hing : en;
@@ -234,6 +238,14 @@ export async function reply(d, lang, trace, { useChat = true } = {}) {
   if (blocked) { final = base; if (ruleGuard(final, d).length) final = "A person on our team will contact you."; trace.push(`guard: blocked the model draft (${[...(g.safe ? [] : ["guard model unsafe"]), ...issues].join("; ")}), safe template sent`); }
   else trace.push(`guard: passed (SIE ${MODELS.guard}: ${g.raw || "safe"}; house rules clean)`);
   return { lang, text: final, source: blocked ? "template after guard" : source, guard: { model: MODELS.guard, model_verdict: g.safe ? "safe" : "unsafe", model_raw: g.raw, rule_issues: issues, blocked } };
+}
+
+// guard for text a person wrote or edited: SIE guard model plus the house rules
+export async function guardText(text, d) {
+  let g = { safe: true };
+  try { g = await sie.guard(text); } catch { g = { safe: true, skipped: true }; }
+  const issues = ruleGuard(text, d);
+  return { blocked: !g.safe || issues.length > 0, reasons: [...(g.safe ? [] : ["the guard model marked it unsafe"]), ...issues] };
 }
 
 // ---------- one message ----------

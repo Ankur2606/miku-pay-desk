@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pay Desk</title><link rel="stylesheet" href="/app.css">
+<style>.layout{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}@media(max-width:820px){.layout{grid-template-columns:1fr}.layout.open .listcol{display:none}.layout:not(.open) .detailcol{display:none}}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer}.item:hover,.item.sel{border-color:var(--acc)}.item .t{font-size:14px;color:var(--dim);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14.5px}.kv span:nth-child(odd){color:var(--dim)}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}.back{display:none}@media(max-width:820px){.back{display:inline-flex;margin-bottom:10px}}</style></head><body><div class="wrap">
+<div class="nav"><a class="logo" href="/">Pay<b>Desk</b></a><div class="row"><span class="dim small hide-m" id="wsname"></span><button class="btn ghost" id="share">Customer link</button></div></div>
+<div id="setup" class="card" hidden><h2>Load your bank statement</h2><p class="dim">Export a CSV from net banking (Date, Narration, Withdrawal, Deposit). It stays in this desk. No account login needed.</p>
+<div class="row"><input type="file" id="file" accept=".csv,text/csv"><button class="btn" id="up">Load statement</button><button class="btn ghost" id="samp">Use a sample statement</button></div><div class="err" id="serr"></div></div>
+<div id="main" hidden>
+<div class="row" style="margin-bottom:12px" id="stats"></div>
+<div class="layout" id="lay"><div class="listcol"><div class="tabs" id="tabs"></div><div id="list"></div>
+<div class="card" style="margin-top:12px"><b>Try a message yourself</b><textarea id="t" placeholder="Type like a customer would. Hinglish works: Sharma ko 12500 bheja tha, paisa kat gaya"></textarea><div class="row"><button class="btn" id="send">Run it</button><label class="btn ghost" style="margin:0">Photo or voice<input type="file" id="f" accept="image/*,audio/*" hidden></label></div><div class="err" id="terr"></div></div></div>
+<div class="detailcol" id="detail"><div class="card dim">Pick a case on the left.</div></div></div>
+<details class="card" style="margin-top:16px"><summary>Desk settings</summary><p class="small dim">Open this desk on another device with this private link. Anyone with it can run your desk, so keep it to yourself.</p><div class="row"><input type="text" id="recov" readonly><button class="btn ghost" id="copyr">Copy</button></div><p class="small"><button class="btn ghost" id="restat">Replace statement</button></p></details>
+</div><div style="height:50px"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+if(location.hash.length>10){const [i,t]=location.hash.slice(1).split('.');if(i&&t){localStorage.pd_ws=i;localStorage.pd_tok=t;history.replaceState(null,'',location.pathname+location.search)}}
+const WS=localStorage.pd_ws,TOK=localStorage.pd_tok;if(!WS){location.href='/'}
+const api=async(m,p,b)=>{const r=await fetch('/api/ws/'+WS+p,{method:m,headers:{authorization:'Bearer '+TOK,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status===401){localStorage.removeItem('pd_ws');location.href='/'}if(!r.ok)throw new Error(j.error||'Error '+r.status);return j};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)};
+const LBL={WAIT:['Wait, inside limit','p-ok'],REVERSE_AND_COMPENSATE:['Refund due','p-warn'],HOLD_FRAUD:['Fraud hold','p-bad'],ASK:['Needs an answer','p-acc'],NO_ISSUE:['No issue','p-ok'],NO_DEBIT:['No debit','p-ok'],ALREADY_REVERSED:['Already reversed','p-ok']};
+const ST={needs_approval:['Needs you','p-warn'],answered:['Answered','p-ok'],approved:['Approved','p-ok'],rejected:['Rejected','p'],closed:['Closed','p']};
+let cases=[],filter='open',cur=null;
+const fmt=n=>'Rs '+Number(n).toLocaleString('en-IN');
+async function load(){const w=await api('GET','');$('#wsname').textContent=w.name;
+ $('#recov').value=location.origin+'/desk.html#'+WS+'.'+TOK;
+ if(!w.has_ledger){$('#setup').hidden=false;$('#main').hidden=true;return}
+ $('#setup').hidden=true;$('#main').hidden=false;
+ $('#stats').innerHTML=`<span class="pill">${w.stats.debits} debits loaded</span><span class="pill p-ok">${w.stats.reversed} already reversed</span><span class="pill">${w.merchants} merchants</span><span class="pill">today ${w.today}</span>`;
+ await refresh();const q=new URLSearchParams(location.search).get('case');if(q)open(q)}
+async function refresh(){cases=(await api('GET','/cases')).cases;draw()}
+function draw(){const n=cases.filter(c=>c.status==='needs_approval').length;
+ $('#tabs').innerHTML=[['open','Needs you ('+n+')'],['all','All ('+cases.length+')']].map(([k,l])=>`<button class="${filter===k?'on':''}" data-k="${k}">${l}</button>`).join('');
+ $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.k;draw()});
+ const v=cases.filter(c=>filter==='all'||c.status==='needs_approval');
+ $('#list').innerHTML=v.length?v.map(c=>{const [l,cl]=LBL[c.action]??[c.action,'p'],[sl,sc]=ST[c.status]??[c.status,'p'];return `<button class="item ${cur===c.id?'sel':''}" data-id="${c.id}"><div class="row" style="justify-content:space-between"><span class="pill ${cl}">${l}</span><span class="pill ${sc}">${sl}</span></div><div style="margin-top:6px;font-weight:600">${c.merchant?esc(c.merchant)+' '+fmt(c.amount):'No payment picked'}</div><div class="t">${esc(c.text)}</div></button>`}).join(''):'<div class="card dim small">Nothing waiting. Share the customer link, or try a message below.</div>';
+ $('#list').querySelectorAll('.item').forEach(b=>b.onclick=()=>open(b.dataset.id))}
+async function open(id){cur=id;$('#lay').classList.add('open');draw();const c=await api('GET','/cases/'+id);const r=c.result,d=r.decision,m=r.match;
+ const [l,cl]=LBL[d.action]??[d.action,'p'];const closed=['approved','rejected','closed'].includes(c.status);
+ $('#detail').innerHTML=`<button class="btn ghost back" id="bk">Back to list</button>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2>${d.merchant?esc(d.merchant)+' '+fmt(d.amount):'No payment matched'}</h2><span class="pill ${cl}">${l}</span></div>
+ <p class="dim small">${esc(c.via)} message, ${esc(r.input.format)}, ${esc(r.input.language)}, ${new Date(c.created).toLocaleString()}</p>
+ <pre class="l">${esc(r.input.text)}</pre>
+ ${m?`<div class="small"><b>${m.status==='MATCH'?'Matched':m.status==='AMBIGUOUS'?'Two payments fit':'No match'}</b> at ${Math.round(m.confidence*100)}% confidence</div><div class="bar" style="margin:4px 0 8px"><i style="width:${Math.round(m.confidence*100)}%"></i></div>`:''}
+ <div class="kv">${d.rule?`<span>Rule</span><span>${esc(d.rule)}</span>`:''}${d.reversal_due?`<span>Reversal due</span><span>${esc(d.reversal_due)}${d.days_overdue?' ('+d.days_overdue+' days late)':''}</span>`:''}${d.compensation_inr?`<span>Compensation</span><span>${fmt(d.compensation_inr)}</span>`:''}${d.basis?`<span>Basis</span><span>${esc(d.basis)}</span>`:''}${d.reason?`<span>Why</span><span>${esc(d.reason)}</span>`:''}${d.options?`<span>Candidates</span><span>${d.options.map(o=>o.date+' '+fmt(o.amount)).join(' or ')}</span>`:''}</div></div>
+ <div class="card" style="margin-top:12px"><b>Reply to the customer</b> <span class="dim small">(${esc(r.reply.lang)}, passed the guard)</span>
+ <textarea id="rep" ${closed?'readonly':''}>${esc(c.reply_sent??r.reply.text)}</textarea><label>Your note (kept in the log)</label><input type="text" id="note" ${closed?'disabled':''}>
+ ${closed?`<p class="small"><span class="pill p-ok">${esc(c.status)}</span> Customer sees this reply on their case page.</p>`:`<div class="row" style="margin-top:12px"><button class="btn ok" id="ap">${d.needs_approval?'Approve and send':'Send reply'}</button><button class="btn bad" id="rj">Reject</button></div><div class="err" id="derr"></div>`}
+ <p class="small dim">Customer case page: <a href="${esc(c.case_link)}" target="_blank">${location.origin}${esc(c.case_link)}</a></p></div>
+ ${c.escalation?`<div class="card" style="margin-top:12px"><b>Complaint letter to the bank</b><p class="small dim">${esc(c.escalation.note)}</p><pre class="l" id="letter">${esc('Subject: '+c.escalation.subject+'\n\n'+c.escalation.body)}</pre><button class="btn ghost" id="cl">Copy letter</button></div>`:''}
+ <details class="card" style="margin-top:12px"><summary>How the desk decided (${(r.trace||[]).length} steps, ${r.meta.sie_calls} model calls)</summary>${(r.trace||[]).map(t=>'<div class="small dim">'+esc(t)+'</div>').join('')}<pre class="l small">${esc(JSON.stringify(r.decision,null,1))}</pre><b class="small">Log</b>${c.audit.map(a=>'<div class="small dim">'+new Date(a.at).toLocaleString()+' '+esc(a.by)+': '+esc(a.action)+(a.note?' ('+esc(a.note)+')':'')+'</div>').join('')}</details>`;
+ $('#bk').onclick=()=>{cur=null;$('#lay').classList.remove('open');draw()};
+ if($('#cl'))$('#cl').onclick=()=>navigator.clipboard.writeText($('#letter').textContent).then(()=>toast('Letter copied'));
+ const dec=async a=>{try{await api('POST','/cases/'+id+'/decision',{action:a,note:$('#note').value,reply:$('#rep').value});toast(a==='reject'?'Rejected':'Sent');await refresh();open(id)}catch(x){$('#derr').textContent=x.message}};
+ if($('#ap')){$('#ap').onclick=()=>dec(d.needs_approval?'approve':'resolve');$('#rj').onclick=()=>dec('reject')}}
+async function run(body){$('#terr').textContent='';$('#send').disabled=true;$('#send').textContent='Working...';try{const j=await api('POST','/inbound',body);await refresh();open(j.case_id);$('#t').value=''}catch(x){$('#terr').textContent=x.message}$('#send').disabled=false;$('#send').textContent='Run it'}
+$('#send').onclick=()=>{const t=$('#t').value.trim();if(t)run({kind:'text',text:t})};
+$('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>4e6){$('#terr').textContent='Over 4 MB';return}const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));run({kind:f.type.startsWith('audio')?'voice':'image',base64:btoa(s),filename:f.name,format:f.name.split('.').pop()})};
+const setCsv=async t=>{try{$('#serr').textContent='';await api('POST','/statement',{csv:t});await load()}catch(x){$('#serr').textContent=x.message}};
+$('#up').onclick=async()=>{const f=$('#file').files[0];if(!f){$('#serr').textContent='Pick a CSV file first.';return}setCsv(await f.text())};
+$('#samp').onclick=async()=>{try{await api('POST','/sample',{});await load()}catch(x){$('#serr').textContent=x.message}};
+$('#restat').onclick=()=>{$('#setup').hidden=false;$('#main').hidden=true};
+$('#copyr').onclick=()=>navigator.clipboard.writeText($('#recov').value).then(()=>toast('Private link copied'));
+$('#share').onclick=()=>navigator.clipboard.writeText(location.origin+'/c/'+WS).then(()=>toast('Customer link copied'));
+load().catch(x=>{document.body.insertAdjacentHTML('beforeend','<div class="wrap err">'+esc(x.message)+'</div>')});setInterval(()=>{if(!$('#main').hidden&&!document.hidden)refresh().catch(()=>{})},20000);
+</script></body></html>

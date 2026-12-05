@@ -4,6 +4,14 @@
   "description": "Failed payment and refund desk for Indian customers. Reads text, voice notes, photos and bank exports, matches them to a ledger with confidence, applies RBI rules, replies in the sender's language and waits for a person to approve money. Built on SIE (Superlinked Inference Engine).",
   "type": "module",
   "license": "Apache-2.0",
-  "scripts": { "cases": "node scripts/run-cases.mjs", "test": "node --test test/" },
-  "engines": { "node": ">=20" }
+  "scripts": {
+    "cases": "node scripts/run-cases.mjs",
+    "test": "node --test test/core.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
 }

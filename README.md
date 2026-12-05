@@ -1,15 +1,23 @@
 # miku Pay Desk
 
-**Workflow:** A customer says a UPI or ATM payment failed and asks where their money is. The desk finds the payment, checks the RBI timeline, decides, replies, and waits for a person before money moves.
-**Input:** Text (English, Hindi, Hinglish), a Hindi voice note, a photo of a UPI receipt, and a bank export (CSV). Four formats, three languages.
-**Action:** Match the payment in the ledger with a confidence score, apply the refund rules, write a reply in the sender's language, run a guard model on it, and hold any money action for a person to approve.
-**Proof:** `out/RESULTS.md` has the real JSON for all five demo cases. The live demo runs the same code: https://miku-pay-desk.netlify.app
+**Workflow:** A customer says a UPI or ATM payment failed and asks where their money is. The desk finds the payment in the merchant's bank statement, checks the RBI timeline, decides, replies in the customer's language, and waits for a person before any money decision.
+**Input:** Text (English, Hindi, Hinglish), a Hindi voice note, a photo of a UPI receipt, and a bank statement CSV. Four formats, three languages.
+**Action:** Match the payment with a confidence score, apply the RBI refund rules, write a reply in the sender's language, run a guard model on it, and queue money cases for a person to approve with a ready complaint letter to the bank.
+**Proof:** `out/RESULTS.md` has real JSON for five cases, `npm test` runs 8 rule and parser tests, and the live product runs the same code: https://miku-pay-desk.netlify.app
 
 Superlinked has permission to republish this project as an example.
 
-Screens and a 30 second walkthrough of the five cases: `docs/demo.mp4`, `docs/screens/`. It is a slideshow of the live UI, not a screen recording with narration.
+## Use it
 
-## What it does with the five demo cases
+1. Open https://miku-pay-desk.netlify.app, press "Create my desk". No signup, no card.
+2. Upload a bank statement CSV (Date, Narration, Withdrawal, Deposit columns, any bank), or press "Use a sample statement" ([SYNTHETIC] data).
+3. Share the customer link (`/c/<desk id>`). Customers type, record or upload a voice note, or send a receipt photo.
+4. Cases land in your inbox. Non money cases (wait, ask, no match, already reversed) are answered at once. Money cases (refund due, fraud hold) wait for you. You see the evidence, the RBI maths, the match confidence, edit the reply (the guard checks your edit too), then approve or reject. Every step is in a log.
+5. The customer's case page shows the reply and updates when you decide.
+
+A bank statement does not say whether a payment "failed". The desk reads it as debits and credits. A debit with a matching reversal credit is "already reversed". A debit with none, that the customer says failed, is checked against the RBI turnaround time, and the case says the basis is the customer's claim. That is a real limit, written into every such case.
+
+## What it does with the five demo cases (the original sample set)
 
 | # | Input | What the desk does |
 |---|-------|--------------------|
@@ -60,9 +68,9 @@ The key is read only from the environment, on the server (`netlify/functions/des
 
 ## Built and Next
 
-**Built:** the five cases above run end to end on real SIE calls; the match, rules, reply, guard and approval gate; a web UI with a trace of every step; a rate limit on the public endpoint.
+**Built:** desks with private keys, statement import for common bank CSV layouts, customer intake page, staff inbox with approve, edit, reject and an audit log, customer case page, complaint letter template, persistence in Netlify Blobs, rate limits, and the five sample cases on real SIE calls. The staff UI and customer page work on phone and desktop.
 
-**Not built:** no real bank or UPI connection, and nothing moves real money, the Approve button is a demo. The ledger and all customer data are [SYNTHETIC]. The voice note was generated with a text to speech tool, not recorded by a person, and the receipt photo is a generated image. Real phone recordings and real receipts are untested. English, Hindi and Hinglish only. Five cases are a demo, not a benchmark. No tests beyond the case runner yet.
+**Not built:** no live bank, Razorpay or UPI connection (statements are uploaded by hand), no WhatsApp, Telegram or email channel yet (customers use the web link), no multi user accounts or roles (one private key per desk), no sending of the complaint letter (you copy it). Nothing moves real money: Approve records your decision and releases the reply. All UPI payments are treated as merchant payments (T+5); person to person UPI (T+1) is not told apart yet. The sample statement and sample cases are [SYNTHETIC]. No real customer has used it yet. The voice note was generated with a text to speech tool, not recorded by a person, and the receipt photo is a generated image. Real phone recordings and real receipts are untested. English, Hindi and Hinglish only. Five cases are a demo, not a benchmark. Eight unit tests cover the parser, rules, guard and language check; the web UI has no automated tests.
 
 ## License
 

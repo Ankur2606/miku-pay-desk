@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment help</title><link rel="stylesheet" href="/app.css"></head><body><div class="wrap" style="max-width:560px">
+<div class="nav"><span class="logo">Payment <b>help</b></span></div>
+<div class="card"><h2>Did a payment fail?</h2><p class="dim">Tell us what happened in English, Hindi or Hinglish. Say who you paid, how much and when. You can also send a voice note or a photo of the receipt.</p>
+<textarea id="t" placeholder="Example: Maine kal Zomato ko 1899 bheje, payment fail dikha par paisa kat gaya"></textarea>
+<div class="row" style="margin-top:10px"><label class="btn ghost" style="margin:0">Photo<input type="file" id="img" accept="image/*" hidden></label><label class="btn ghost" style="margin:0">Voice note<input type="file" id="aud" accept="audio/*" hidden></label><button class="btn ghost" id="rec">Record</button></div>
+<div class="small dim" id="att" style="margin-top:6px"></div><button class="btn" id="go" style="width:100%;margin-top:14px">Send</button><div class="err" id="e"></div></div>
+<div id="out"></div><p class="small dim">Replies are checked by a safety model. A person confirms any refund. Do not share your PIN or OTP with anyone.</p></div>
+<script>
+const WS=location.pathname.split('/')[2],$=s=>document.querySelector(s);let file=null,rec=null;
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pick=(id,k)=>$(id).onchange=e=>{const f=e.target.files[0];if(f){file={f,k};$('#att').textContent='Attached: '+f.name}};pick('#img','image');pick('#aud','voice');
+$('#rec').onclick=async()=>{if(rec){rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:rec.mimeType});file={f:new File([b],'voice.'+(rec.mimeType.includes('mp4')?'m4a':'webm'),{type:rec.mimeType}),k:'voice'};$('#att').textContent='Recorded a voice note';$('#rec').textContent='Record';rec=null};rec.start();$('#rec').textContent='Stop'}catch{$('#e').textContent='Microphone is not available. Upload a voice note instead.'}};
+$('#go').onclick=async()=>{$('#e').textContent='';const t=$('#t').value.trim();if(!t&&!file){$('#e').textContent='Write a message or attach a file.';return}
+ $('#go').disabled=true;$('#go').textContent='Checking...';
+ try{let body;if(file){if(file.f.size>4e6)throw new Error('File is over 4 MB.');const b=new Uint8Array(await file.f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));body={kind:file.k,base64:btoa(s),filename:file.f.name,format:file.f.name.split('.').pop()}}else body={kind:'text',text:t};
+ const r=await fetch('/api/c/'+WS,{method:'POST',body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error);
+ $('#out').innerHTML=`<div class="card" style="margin-top:14px"><b>Our reply</b><p style="font-size:17px">${esc(j.reply)}</p>${j.needs_approval?'<span class="pill p-warn">A person is confirming this</span>':'<span class="pill p-ok">Answered</span>'}<p class="small">Check back on this case any time: <a href="/case/${j.case_token}">your case page</a></p></div>`;$('#t').value='';file=null;$('#att').textContent='';
+ }catch(x){$('#e').textContent=x.message}$('#go').disabled=false;$('#go').textContent='Send'};
+</script></body></html>
