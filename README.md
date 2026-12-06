@@ -38,7 +38,7 @@ Every model call goes through one SIE client, `src/sie.mjs`, with one API key ke
 | Voice note to text | `openai/whisper-large-v3-turbo` |
 | Receipt photo to text | `zai-org/GLM-OCR` |
 | Pull out amount, merchant, date, UTR | `urchade/gliner_multi-v2.1` |
-| Match to the ledger | `BAAI/bge-m3` embeddings, `BAAI/bge-reranker-v2-m3` rerank, plus field agreement |
+| Match to the ledger | `BAAI/bge-m3` embeddings, `Qwen/Qwen3-Reranker-0.6B` rerank, plus field agreement |
 | Reply in the sender's language | `Qwen/Qwen3.8-27B-FP8` |
 | Guard on every outgoing message | `Qwen/Qwen3Guard-Gen-4B`, plus house rules |
 

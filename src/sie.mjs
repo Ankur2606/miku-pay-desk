@@ -7,7 +7,7 @@ export const MODELS = {
   ocr: process.env.SIE_OCR_MODEL || "zai-org/GLM-OCR",
   ner: process.env.SIE_NER_MODEL || "urchade/gliner_multi-v2.1",
   embed: process.env.SIE_EMBED_MODEL || "BAAI/bge-m3",
-  rerank: process.env.SIE_RERANK_MODEL || "BAAI/bge-reranker-v2-m3",
+  rerank: process.env.SIE_RERANK_MODEL || "Qwen/Qwen3-Reranker-0.6B",
   guard: process.env.SIE_GUARD_MODEL || "Qwen/Qwen3Guard-Gen-4B",
   chat: process.env.SIE_CHAT_MODEL || "Qwen/Qwen3.8-27B-FP8",
 };
