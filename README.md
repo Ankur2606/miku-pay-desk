@@ -3,6 +3,7 @@
 **Workflow:** A customer says a UPI or ATM payment failed and asks where their money is. The desk finds the payment in the merchant's bank statement, checks the RBI timeline, decides, replies in the customer's language, and waits for a person before any money decision.
 **Input:** Text (English, Hindi, Hinglish), a Hindi voice note, a photo of a UPI receipt, and a bank statement CSV. Four formats, three languages.
 **Action:** Match the payment with a confidence score, apply the RBI refund rules, write a reply in the sender's language, run a guard model on it, and queue money cases for a person to approve with a ready complaint letter to the bank.
+**Demo video:** https://github.com/Ankur2606/miku-pay-desk/blob/main/docs/miku-pay-desk-demo.mp4 (screen recording of the live demo with the SIE trace visible)
 **Proof:** `out/RESULTS.md` has real JSON for five cases, `npm test` runs 8 rule and parser tests, and the live product runs the same code: https://miku-pay-desk.netlify.app
 
 Superlinked has permission to republish this project as an example.
