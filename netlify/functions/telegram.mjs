@@ -2,6 +2,8 @@
 // Same pipeline as the web desk (src/agent.mjs): intake -> extract -> match -> decide -> guard -> reply.
 // Money decisions still wait for a person; this channel only adds intake and reply delivery.
 import { loadData, handle } from "../../src/agent.mjs";
+import { runForWs } from "../../src/api.mjs";
+import { getJSON, setJSON } from "../../src/store.mjs";
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const SECRET = process.env.TELEGRAM_WEBHOOK_SECRET;
@@ -47,7 +49,13 @@ export default async (req) => {
   try {
     let input;
     if (typeof msg.text === "string") {
-      if (msg.text.startsWith("/start")) { await send(chatId, WELCOME); return json({ ok: true, replied: "welcome" }); }
+      if (msg.text.startsWith("/start")) {
+        const code = msg.text.split(/\s+/)[1] ?? "";
+        const ws = /^[A-Za-z0-9]{6,16}$/.test(code) ? await getJSON(`ws/${code}`) : null;
+        if (ws?.ledger) { await setJSON(`tg/${chatId}`, { ws: ws.id, at: new Date().toISOString() }); await send(chatId, `Namaste! You are connected to ${ws.name}.\nSend a message about a failed or stuck payment, a voice note, or a photo of the receipt. Include the amount, the date and the 12 digit UPI reference number if you have it. ${ws.name} checks it against their records and a person approves anything that moves money.`); return json({ ok: true, replied: "bound" }); }
+        if (code) { await send(chatId, "This desk link is not valid or has no statement yet. Ask the shop for a new link."); return json({ ok: true, replied: "badcode" }); }
+        await send(chatId, WELCOME); return json({ ok: true, replied: "welcome" });
+      }
       input = { kind: "text", text: msg.text.slice(0, 20000) };
     } else if (msg.voice || msg.audio) {
       const vo = msg.voice ?? msg.audio;
@@ -64,7 +72,9 @@ export default async (req) => {
       await send(chatId, "Send text, a voice note, a photo of the receipt, or a bank export CSV.");
       return json({ ok: true, rejected: "unsupported" });
     }
-    const result = await handle(input, await loadData());
+    const bound = await getJSON(`tg/${chatId}`);
+    const wsb = bound ? await getJSON(`ws/${bound.ws}`) : null;
+    const result = wsb?.ledger && input.kind !== "csv" ? await runForWs(wsb, input, "telegram").then((r) => ({ ...r, decision: { action: r.action }, reply: { text: r.reply }, approval: { required: r.needs_approval }, _ws: true })) : await handle(input, await loadData());
     let out = result.reply.text;
     if (result.approval?.required) out += "\n\nA person on the team has been asked to approve this. You will hear from us.";
     console.log(JSON.stringify({ evt: "telegram_result", kind: input.kind, heard: String(result.input?.text ?? "").slice(0, 200), amount: result.fields?.amount ?? null, decision: result.decision?.action, trace: (result.trace ?? []).slice(0, 6).map((l) => String(l).slice(0, 110)) }));

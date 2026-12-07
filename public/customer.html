@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment help</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/mobile.css"></head><body><div class="wrap" style="max-width:560px">
 <div class="nav"><span class="logo">Payment <b>help</b></span></div>
+<div class="card" style="margin-bottom:14px"><b>How this works</b><ol class="small" style="padding-left:18px;margin:8px 0 0"><li>Tell us what happened. Include the amount, the date, who you paid, and the 12 digit UPI reference number if you have it.</li><li>We check it against the shop's own bank records and the RBI refund timeline.</li><li>You get a reply in your language. A person approves any refund.</li></ol><p class="small" style="margin:10px 0 0">Prefer Telegram? <a id="tgl" target="_blank" rel="noopener">Open this shop's desk in Telegram</a></p></div>
 <div class="card"><h2>Did a payment fail?</h2><p class="dim">Tell us what happened in English, Hindi or Hinglish. Say who you paid, how much and when. You can also send a voice note or a photo of the receipt.</p>
 <textarea id="t" placeholder="Example: Maine kal Zomato ko 1899 bheje, payment fail dikha par paisa kat gaya"></textarea>
 <div class="row" style="margin-top:10px"><label class="btn ghost" style="margin:0">Photo<input type="file" id="img" accept="image/*" hidden></label><label class="btn ghost" style="margin:0">Voice note<input type="file" id="aud" accept="audio/*" hidden></label><button class="btn ghost" id="rec">Record</button></div>
@@ -9,6 +10,7 @@
 const WS=location.pathname.split('/')[2],$=s=>document.querySelector(s);let file=null,rec=null;
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const pick=(id,k)=>$(id).onchange=e=>{const f=e.target.files[0];if(f){file={f,k};$('#att').textContent='Attached: '+f.name}};pick('#img','image');pick('#aud','voice');
+$('#tgl').href='https://t.me/MikuDesk_bot?start='+WS;
 $('#rec').onclick=async()=>{if(rec){rec.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:rec.mimeType});file={f:new File([b],'voice.'+(rec.mimeType.includes('mp4')?'m4a':'webm'),{type:rec.mimeType}),k:'voice'};$('#att').textContent='Recorded a voice note';$('#rec').textContent='Record';rec=null};rec.start();$('#rec').textContent='Stop'}catch{$('#e').textContent='Microphone is not available. Upload a voice note instead.'}};
 $('#go').onclick=async()=>{$('#e').textContent='';const t=$('#t').value.trim();if(!t&&!file){$('#e').textContent='Write a message or attach a file.';return}
  $('#go').disabled=true;$('#go').textContent='Checking...';

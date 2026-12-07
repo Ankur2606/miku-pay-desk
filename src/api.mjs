@@ -119,6 +119,11 @@ async function intake(req, ws, via) {
     if (!buf.length || buf.length > 4_000_000) throw new Error("File missing or over 4 MB.");
     input = { kind: b.kind, buffer: buf, filename: String(b.filename ?? "upload").slice(0, 60), format: (b.format ?? "png").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "png", language: b.language ?? "hi" };
   } else throw new Error("kind must be text, voice or image");
+  return runForWs(ws, input, via);
+}
+
+// Run one customer input against a desk's own statement and save the case. Used by the web link and by Telegram.
+export async function runForWs(ws, input, via) {
   const result = await handle(input, { ledger: { ...ws.ledger, today: todayIST() }, policy: (await loadData()).policy });
   const needs = result.approval.required;
   const c = { id: rid(6), token: randomBytes(18).toString("base64url"), ws: ws.id, created: new Date().toISOString(), via, status: needs ? "needs_approval" : "answered", input: { format: result.input.format, language: result.input.language, text: result.input.text }, result, audit: [{ at: new Date().toISOString(), by: "desk", action: "decided " + result.decision.action, note: result.trace.slice(-1)[0] ?? "" }] };

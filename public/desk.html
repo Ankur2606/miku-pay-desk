@@ -5,9 +5,14 @@
 .kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14.5px}.kv span:nth-child(odd){color:var(--dim)}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}.back{display:none}@media(max-width:820px){.back{display:inline-flex;margin-bottom:10px}}</style><link rel="stylesheet" href="/mobile.css"></head><body><div class="wrap">
 <div class="nav"><a class="logo" href="/">Pay<b>Desk</b></a><div class="row"><span class="dim small hide-m" id="wsname"></span><button class="btn ghost" id="share">Customer link</button></div></div>
-<div id="setup" class="card" hidden><h2>Load your bank statement</h2><p class="dim">Export a CSV from net banking (Date, Narration, Withdrawal, Deposit). It stays in this desk. No account login needed.</p>
+<div id="setup" class="card" hidden><div class="small dim" style="font-weight:700;letter-spacing:.06em">MERCHANT SETUP · STEP 1 OF 3</div><h2>Load your bank statement</h2><p class="dim">Export a CSV from net banking (Date, Narration, Withdrawal, Deposit). It stays in this desk. No account login needed.</p>
 <div class="row"><input type="file" id="file" accept=".csv,text/csv"><button class="btn" id="up">Load statement</button><button class="btn ghost" id="samp">Use a sample statement</button></div><div class="err" id="serr"></div></div>
 <div id="main" hidden>
+<div class="card" id="onb" style="margin-bottom:14px"><div class="small dim" style="font-weight:700;letter-spacing:.06em">MERCHANT SETUP · STEPS 2 AND 3</div><h2 style="margin:4px 0 6px">Your desk is live. Now let customers reach it.</h2>
+<p class="dim" style="margin:0 0 10px">Give customers either link. Both check their message against the statement you loaded and land in the inbox below.</p>
+<div class="row" style="margin-bottom:8px"><button class="btn" id="cl1">Copy customer web link</button><button class="btn ghost" id="cl2">Copy Telegram link</button><a class="btn ghost" id="cl3" target="_blank" rel="noopener">Open in Telegram</a></div>
+<div class="small dim" id="cllinks" style="word-break:break-all"></div>
+<p class="small" style="margin:10px 0 0"><b>Step 3.</b> When a refund or fraud case arrives, open it here, check the evidence, edit the reply and approve or reject. Nothing moves real money. <button class="btn ghost" id="onbx" style="padding:4px 10px;margin-left:6px">Hide</button></p></div>
 <div class="row" style="margin-bottom:12px" id="stats"></div>
 <div class="layout" id="lay"><div class="listcol"><div class="tabs" id="tabs"></div><div id="list"></div>
 <div class="card" style="margin-top:12px"><b>Try a message yourself</b><textarea id="t" placeholder="Type like a customer would. Hinglish works: Sharma ko 12500 bheja tha, paisa kat gaya"></textarea><div class="row"><button class="btn" id="send">Run it</button><label class="btn ghost" style="margin:0">Photo or voice<input type="file" id="f" accept="image/*,audio/*" hidden></label></div><div class="err" id="terr"></div></div></div>
@@ -64,6 +69,12 @@ $('#up').onclick=async()=>{const f=$('#file').files[0];if(!f){$('#serr').textCon
 $('#samp').onclick=async()=>{try{await api('POST','/sample',{});await load()}catch(x){$('#serr').textContent=x.message}};
 $('#restat').onclick=()=>{$('#setup').hidden=false;$('#main').hidden=true};
 $('#copyr').onclick=()=>navigator.clipboard.writeText($('#recov').value).then(()=>toast('Private link copied'));
+const TGL=()=>'https://t.me/MikuDesk_bot?start='+WS,WEBL=()=>location.origin+'/c/'+WS;
+const cp=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m));
+$('#cl1').onclick=()=>cp(WEBL(),'Customer link copied');$('#cl2').onclick=()=>cp(TGL(),'Telegram link copied');$('#cl3').href=TGL();
+$('#cllinks').innerHTML='Web: '+esc(WEBL())+'<br>Telegram: '+esc(TGL());
+if(localStorage.getItem('pd_onb_'+WS))$('#onb').hidden=true;
+$('#onbx').onclick=()=>{localStorage.setItem('pd_onb_'+WS,'1');$('#onb').hidden=true};
 $('#share').onclick=()=>navigator.clipboard.writeText(location.origin+'/c/'+WS).then(()=>toast('Customer link copied'));
 load().catch(x=>{document.body.insertAdjacentHTML('beforeend','<div class="wrap err">'+esc(x.message)+'</div>')});setInterval(()=>{if(!$('#main').hidden&&!document.hidden)refresh().catch(()=>{})},20000);
 </script></body></html>
