@@ -57,3 +57,17 @@ pre{font-size:11.5px!important;max-height:220px!important}
 input[type=text],textarea,select{font-size:16px}
 }
 @media(max-width:380px){.hero h1{font-size:24px}.mcta .btn{font-size:14px}}
+@media(max-width:640px){
+#file{width:100%;padding:12px;border-radius:14px;background:#fff;font-size:14px;font-family:inherit;min-height:48px;box-sizing:border-box}
+#file::file-selector-button{margin-right:10px;padding:8px 14px;border:0;border-radius:10px;background:#eceffb;color:#1b1f3b;font:inherit;font-weight:600}
+.row:has(#file){display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.row:has(#file) .btn,.row:has(#send) .btn{min-height:48px;width:100%}
+.row:has(#send){display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#onbx{min-height:44px;min-width:88px;margin-top:10px;display:block!important}
+.card .btn{min-height:46px}
+.card>.row:has(#cpweb),.card .row:has(.btn){gap:10px}
+summary{min-height:48px;display:flex;align-items:center}
+.pill,.chip{min-height:30px}
+.hdrbtn,header .btn,.top .btn{min-height:44px}
+}
+@media(max-width:640px){header>a,.nav a{display:inline-flex;align-items:center;min-height:44px}}

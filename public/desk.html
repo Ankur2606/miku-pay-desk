@@ -22,8 +22,9 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}.back{display:none}
 <script>
 const $=s=>document.querySelector(s);
 if(location.hash.length>10){const [i,t]=location.hash.slice(1).split('.');if(i&&t){localStorage.pd_ws=i;localStorage.pd_tok=t;history.replaceState(null,'',location.pathname+location.search)}}
-const WS=localStorage.pd_ws,TOK=localStorage.pd_tok;if(!WS){location.href='/'}
-const api=async(m,p,b)=>{const r=await fetch('/api/ws/'+WS+p,{method:m,headers:{authorization:'Bearer '+TOK,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status===401){localStorage.removeItem('pd_ws');location.href='/'}if(!r.ok)throw new Error(j.error||'Error '+r.status);return j};
+function badKey(){document.body.innerHTML='<div style="max-width:420px;margin:18vh auto;padding:0 20px;font-family:inherit;text-align:center"><h2>This desk link does not work</h2><p style="color:#5b6082">The link is wrong, or the desk was removed. Open the desk link you saved, or create a new desk.</p><p><a class="btn" href="/" style="display:inline-flex;min-height:48px;align-items:center;padding:0 22px">Create a desk</a></p></div>';throw new Error('no desk')}
+const WS=localStorage.pd_ws,TOK=localStorage.pd_tok;if(!WS){badKey()}
+const api=async(m,p,b)=>{const r=await fetch('/api/ws/'+WS+p,{method:m,headers:{authorization:'Bearer '+TOK,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status===401){localStorage.removeItem('pd_ws');localStorage.removeItem('pd_tok');badKey()}if(!r.ok)throw new Error(j.error||'Error '+r.status);return j};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)};
 const LBL={WAIT:['Wait, inside limit','p-ok'],REVERSE_AND_COMPENSATE:['Refund due','p-warn'],HOLD_FRAUD:['Fraud hold','p-bad'],ASK:['Needs an answer','p-acc'],NO_ISSUE:['No issue','p-ok'],NO_DEBIT:['No debit','p-ok'],ALREADY_REVERSED:['Already reversed','p-ok'],RECEIVED:['Payment received','p-ok']};
@@ -76,5 +77,5 @@ $('#cllinks').innerHTML='Web: '+esc(WEBL())+'<br>Telegram: '+esc(TGL());
 if(localStorage.getItem('pd_onb_'+WS))$('#onb').hidden=true;
 $('#onbx').onclick=()=>{localStorage.setItem('pd_onb_'+WS,'1');$('#onb').hidden=true};
 $('#share').onclick=()=>navigator.clipboard.writeText(location.origin+'/c/'+WS).then(()=>toast('Customer link copied'));
-load().catch(x=>{document.body.insertAdjacentHTML('beforeend','<div class="wrap err">'+esc(x.message)+'</div>')});setInterval(()=>{if(!$('#main').hidden&&!document.hidden)refresh().catch(()=>{})},20000);
+load().catch(x=>{if(x.message==='no desk')return;document.body.insertAdjacentHTML('beforeend','<div class="wrap err">'+esc(x.message)+'</div>')});setInterval(()=>{if(!$('#main').hidden&&!document.hidden)refresh().catch(()=>{})},20000);
 </script></body></html>
