@@ -83,6 +83,8 @@ export const sie = {
 
   async transcribe(buf, filename = "voice.mp3", language, model = MODELS.stt) {
     note(model);
+    // SIE accepts .ogg, not .oga or .opus (Telegram voice notes are Ogg Opus)
+    filename = String(filename).replace(/\.(oga|opus)$/i, ".ogg");
     const form = new FormData();
     form.append("file", new Blob([buf]), filename);
     form.append("model", model);
