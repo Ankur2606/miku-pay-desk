@@ -1,0 +1,59 @@
+/* Mobile first layer. Loaded last on every page. */
+.mcta{display:none}
+.hscroll{scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
+@media(max-width:700px){
+html{-webkit-tap-highlight-color:transparent}
+body{font-size:15px;line-height:1.5;padding-bottom:84px}
+.wrap{padding:0 14px}
+.nav{padding:12px 0;gap:8px}
+.nav .pill{display:none}
+.nav .row{gap:6px;flex-wrap:nowrap}
+.nav .row>a:not(.btn){display:none}
+.nav .btn{padding:8px 14px;min-height:40px;font-size:14px;border-radius:14px}
+.logo{font-size:19px}
+.hero{padding:14px 0 4px}
+.hero h1{font-size:clamp(25px,7.4vw,32px);line-height:1.15}
+.hero p{font-size:15.5px;max-width:none}
+.hero .row{flex-direction:column;align-items:stretch;gap:10px}
+.hero .row .btn{width:100%;min-height:50px;font-size:16px}
+.steps{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.steps .card{padding:14px 16px;border-radius:20px;font-size:14px}
+.card{padding:16px;border-radius:22px;box-shadow:6px 8px 20px rgba(150,158,200,.34),-5px -5px 14px rgba(255,255,255,.9)}
+h2{font-size:21px}
+.guide{padding-left:20px;font-size:15px}.guide li{margin:10px 0}
+.pipe{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin-left:-4px;padding:4px 4px 8px}
+.pipe span{flex:0 0 auto;scroll-snap-align:start;font-size:12.5px;padding:8px 11px}
+.loops{grid-template-columns:1fr!important;gap:16px}
+.loops figure:last-child video{max-width:250px;margin:0 auto}
+.loops figcaption{text-align:center}
+#video video{border-radius:14px;width:100%}
+/* sticky bottom actions on landing */
+.mcta{display:flex;position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:50;gap:8px;padding:8px;border-radius:22px;background:rgba(240,242,252,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(110,120,180,.38)}
+.mcta .btn{flex:1;min-height:46px;padding:10px 12px;font-size:15px;white-space:nowrap}
+/* try page */
+header{padding:16px 14px 4px!important}
+header h1{font-size:25px!important}
+header .sub{font-size:13.5px!important}
+header .sub+.sub{display:block}
+main{display:block!important;padding:10px 14px 40px!important}
+main>*+*{margin-top:14px}
+.sie{padding:0 14px!important}
+.case{padding:12px 14px!important;border-radius:16px!important;margin-bottom:8px!important;min-height:58px;font-size:15px!important}
+.case small{font-size:12.5px!important;margin-top:2px}
+textarea{min-height:96px!important;font-size:16px!important}
+button.go,.go{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:16px!important;font-size:16px!important;margin:10px 0 0!important;padding:12px 16px!important;font-family:inherit}
+button.go#send{background:linear-gradient(145deg,#7478f6,#5256e6)!important;color:#fff!important}
+button.go.rec{background:linear-gradient(145deg,#f9faff,#e9ecf8)!important;color:#1b1f3b!important;border:1px solid rgba(255,255,255,.9)!important}
+.file{font-size:13px!important}
+.file input{width:100%;padding:10px;border-radius:12px;background:#fff;font-size:14px;font-family:inherit}
+pre{font-size:11.5px!important;max-height:220px!important}
+.reply{font-size:15px!important}
+#out .card{padding:14px!important}
+#out{scroll-margin-top:12px}
+/* desk, customer, case pages */
+.layout{display:block!important}.layout>*+*{margin-top:14px}
+.tabs,#tabs{display:flex;overflow-x:auto;gap:8px;white-space:nowrap}
+.toast{max-width:92vw;bottom:96px}
+input[type=text],textarea,select{font-size:16px}
+}
+@media(max-width:380px){.hero h1{font-size:24px}.mcta .btn{font-size:14px}}
