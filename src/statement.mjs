@@ -83,6 +83,7 @@ export function statementToLedger(text, { today } = {}) {
     k++;
     txs.push({ id: "T-" + String(k).padStart(4, "0"), date: e.date, rail: railOf(e.narr), amount: e.debit, merchant_id: mid.get(key), utr: e.utr ?? "", bank: "", status: rev ? "reversed" : "debited", reversed_on: rev?.date ?? null, note: e.narr.slice(0, 80) });
   }
+  const creditRows = entries.filter((e) => e.credit).map((e, i) => ({ id: "C-" + String(i + 1).padStart(4, "0"), date: e.date, amount: e.credit, utr: e.utr ?? "", note: e.narr.slice(0, 120) }));
   const last = entries.map((e) => e.date).sort().pop();
-  return { customer: { id: "WS", name: "Account holder" }, today: today ?? last, note: "Built from an uploaded bank statement.", merchants, transactions: txs, stats: { rows: entries.length, debits: txs.length, reversed: txs.filter((t) => t.status === "reversed").length } };
+  return { customer: { id: "WS", name: "Account holder" }, today: today ?? last, note: "Built from an uploaded bank statement.", merchants, transactions: txs, credits: creditRows, stats: { rows: entries.length, debits: txs.length, reversed: txs.filter((t) => t.status === "reversed").length } };
 }

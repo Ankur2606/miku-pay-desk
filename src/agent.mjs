@@ -198,6 +198,8 @@ export function templateReply(d, lang) {
     HOLD_FRAUD: () => `I cannot take this further myself. I have passed it to our specialist team, and they will contact you.`,
     NO_ISSUE: () => `Our records show this ${fmt(d.amount)} payment to ${d.merchant} on ${dd(d.date)} went through, so no reversal is due. Please ask the merchant to check with the reference number.`,
     ALREADY_REVERSED: () => `Good news: ${fmt(d.amount)} for ${d.merchant} (${dd(d.date)}) came back to your account on ${dd(d.reversed_on)}. Nothing more is due.`,
+    RECEIVED: () => `Our records show ${fmt(d.amount)} received on ${dd(d.date)} with reference ${d.utr}. So this payment went through. If it still shows as failed on your side, ask the shop to check with this reference.`,
+    ASK_NEAR: () => `I could not find that exact reference, but I found ${fmt(d.near.amount)} received on ${dd(d.near.date)} under a different reference. Is that your payment? Please confirm and the shop will check.`,
     NO_DEBIT: () => `That payment was declined before any money left your account, so there is nothing to reverse.`,
   };
   const hing = {
@@ -208,6 +210,8 @@ export function templateReply(d, lang) {
     HOLD_FRAUD: () => `Isse main khud aage nahi badha sakta. Maine ise specialist team ko de diya hai, wo aapse sampark karenge.`,
     NO_ISSUE: () => `Hamare record mein ye ${fmt(d.amount)} ka payment ${d.merchant} ko ${dd(d.date)} ko pura hua dikh raha hai, isliye reversal nahi banta. Merchant se reference number ke saath check karwa lijiye.`,
     ALREADY_REVERSED: () => `Achhi khabar: ${dd(d.date)} ka ${d.merchant} wala ${fmt(d.amount)} ${dd(d.reversed_on)} ko aapke account mein wapas aa chuka hai. Aur kuch baaki nahi.`,
+    RECEIVED: () => `Hamare records mein ${fmt(d.amount)} ${dd(d.date)} ko mil gaya hai (reference ${d.utr}). Yaani ye payment ho chuka hai. Agar aapko ab bhi failed dikh raha hai, to shop se is reference se check karne ko kahiye.`,
+    ASK_NEAR: () => `Ye exact reference nahi mila, lekin ${dd(d.near.date)} ko ${fmt(d.near.amount)} ek alag reference se mila hai. Kya wahi aapka payment hai? Confirm kijiye, shop check karegi.`,
     NO_DEBIT: () => `Ye payment paisa kate bina decline ho gaya tha, isliye wapas karne ko kuch nahi hai.`,
   };
   const hi = {
@@ -218,10 +222,12 @@ export function templateReply(d, lang) {
     HOLD_FRAUD: () => `इसे मैं खुद आगे नहीं बढ़ा सकता। मैंने इसे विशेषज्ञ टीम को दे दिया है, वे आपसे संपर्क करेंगे।`,
     NO_ISSUE: () => `हमारे रिकॉर्ड में यह ${fmt(d.amount)} का भुगतान ${d.merchant} को ${dd(d.date)} को पूरा हुआ दिखता है, इसलिए रिवर्सल नहीं बनता।`,
     ALREADY_REVERSED: () => `अच्छी खबर: ${dd(d.date)} का ${d.merchant} वाला ${fmt(d.amount)} ${dd(d.reversed_on)} को आपके खाते में वापस आ चुका है। और कुछ बाकी नहीं है।`,
+    RECEIVED: () => `हमारे रिकॉर्ड में ${fmt(d.amount)} ${dd(d.date)} को मिल गया है (रेफरेंस ${d.utr})। यानी यह भुगतान हो चुका है। अगर आपको अभी भी फेल दिख रहा है तो दुकान से इस रेफरेंस से जाँचने को कहें।`,
+    ASK_NEAR: () => `यह सटीक रेफरेंस नहीं मिला, लेकिन ${dd(d.near.date)} को ${fmt(d.near.amount)} एक अलग रेफरेंस से मिला है। क्या वही आपका भुगतान है? पुष्टि करें, दुकान जाँच करेगी।`,
     NO_DEBIT: () => `यह भुगतान पैसे कटे बिना ही अस्वीकृत हो गया था, इसलिए लौटाने को कुछ नहीं है।`,
   };
   const T = lang === "hi" ? hi : lang === "hinglish" ? hing : en;
-  const key = d.action === "ASK" ? (d.options ? "ASK_AMBIGUOUS" : "ASK_NONE") : d.action;
+  const key = d.action === "ASK" ? (d.near ? "ASK_NEAR" : d.options ? "ASK_AMBIGUOUS" : "ASK_NONE") : d.action;
   return T[key]();
 }
 
@@ -280,6 +286,13 @@ export async function handle(input, ctx) {
   const fields = await extractFields(inb.text, ledger.today, trace);
   const match = await matchLedger(fields, inb.text, ledger, trace);
   let decision = decide(match, policy, ledger);
+  // Money received on the statement: an exact reference means the payment went through. Same amount and date with another reference is offered, never assumed.
+  const cr = ledger.credits ?? [];
+  const dayGap = (a, b) => Math.abs(diffDays(a, b));
+  const exact = fields.utr ? cr.find((c) => c.utr === fields.utr) : null;
+  const near = !exact && fields.amount != null && fields.date ? cr.find((c) => Math.abs(c.amount - fields.amount) < 0.5 && dayGap(c.date, fields.date) <= 1) : null;
+  if (exact) { trace.push(`statement: credit with reference ${exact.utr} found (${exact.id}), the payment was received`); decision = { action: "RECEIVED", amount: exact.amount, date: exact.date, utr: exact.utr, credit: exact.id, reason: "The statement has a credit with this exact reference.", needs_approval: false }; }
+  else if (near && decision.action === "ASK" && !decision.options) { trace.push(`statement: no credit with this reference, but ${near.id} has the same amount and date under another reference`); decision = { action: "ASK", near: { id: near.id, amount: near.amount, date: near.date }, reason: "Same amount and date as a credit with a different reference. The agent asks instead of assuming.", needs_approval: false }; }
   // The receipt itself says the money was not debited. Trust it unless the statement shows a matching debit.
   if (/(?:not|n't)\s+(?:been\s+)?(?:debited|deducted)|has\s+not\s+been\s+(?:debited|charged)/i.test(inb.text) && !(match.status === "MATCH" && match.txn?.status === "debited")) {
     trace.push("receipt text says the money was not debited, and the statement shows no matching debit");

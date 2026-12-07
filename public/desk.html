@@ -26,7 +26,7 @@ const WS=localStorage.pd_ws,TOK=localStorage.pd_tok;if(!WS){location.href='/'}
 const api=async(m,p,b)=>{const r=await fetch('/api/ws/'+WS+p,{method:m,headers:{authorization:'Bearer '+TOK,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(r.status===401){localStorage.removeItem('pd_ws');location.href='/'}if(!r.ok)throw new Error(j.error||'Error '+r.status);return j};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)};
-const LBL={WAIT:['Wait, inside limit','p-ok'],REVERSE_AND_COMPENSATE:['Refund due','p-warn'],HOLD_FRAUD:['Fraud hold','p-bad'],ASK:['Needs an answer','p-acc'],NO_ISSUE:['No issue','p-ok'],NO_DEBIT:['No debit','p-ok'],ALREADY_REVERSED:['Already reversed','p-ok']};
+const LBL={WAIT:['Wait, inside limit','p-ok'],REVERSE_AND_COMPENSATE:['Refund due','p-warn'],HOLD_FRAUD:['Fraud hold','p-bad'],ASK:['Needs an answer','p-acc'],NO_ISSUE:['No issue','p-ok'],NO_DEBIT:['No debit','p-ok'],ALREADY_REVERSED:['Already reversed','p-ok'],RECEIVED:['Payment received','p-ok']};
 const ST={needs_approval:['Needs you','p-warn'],answered:['Answered','p-ok'],approved:['Approved','p-ok'],rejected:['Rejected','p'],closed:['Closed','p']};
 let cases=[],filter='open',cur=null;
 const fmt=n=>'Rs '+Number(n).toLocaleString('en-IN');
