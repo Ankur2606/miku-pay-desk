@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { handle, loadData, projectPath } from "./agent.mjs";
 import { statementToLedger } from "./statement.mjs";
+import { xlsToCsv } from "./xls.mjs";
 import { escalationLetter } from "./escalation.mjs";
 import { getJSON, setJSON, list } from "./store.mjs";
 
@@ -58,8 +59,10 @@ export async function route(req) {
       if (m === "GET" && !sub) return json({ id: ws.id, name: ws.name, created: ws.created, has_ledger: !!ws.ledger, stats: ws.ledger?.stats ?? null, today: ws.ledger?.today ?? null, merchants: ws.ledger?.merchants.length ?? 0 });
       if (m === "POST" && sub === "statement") {
         const b = await req.json();
-        if (typeof b.csv !== "string" || b.csv.length > 1_500_000) return json({ error: "Send the statement CSV as text, under 1.5 MB." }, 400);
-        ws.ledger = statementToLedger(b.csv, { today: todayIST() });
+        let csv = b.csv;
+        if (typeof b.xls_base64 === "string") { const buf = Buffer.from(b.xls_base64, "base64"); if (!buf.length || buf.length > 3_000_000) return json({ error: "Send the statement under 3 MB." }, 400); try { csv = xlsToCsv(buf); } catch { return json({ error: "Could not read this spreadsheet. Export the statement again as XLS, XLSX or CSV." }, 400); } }
+        if (typeof csv !== "string" || csv.length > 1_500_000) return json({ error: "Send the statement CSV as text, under 1.5 MB." }, 400);
+        ws.ledger = statementToLedger(csv, { today: todayIST() });
         await setJSON(`ws/${ws.id}`, ws);
         return json({ ok: true, stats: ws.ledger.stats, today: ws.ledger.today });
       }

@@ -5,8 +5,8 @@
 .kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14.5px}.kv span:nth-child(odd){color:var(--dim)}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}.back{display:none}@media(max-width:820px){.back{display:inline-flex;margin-bottom:10px}}</style><link rel="stylesheet" href="/mobile.css"></head><body><div class="wrap">
 <div class="nav"><a class="logo" href="/">Pay<b>Desk</b></a><div class="row"><span class="dim small hide-m" id="wsname"></span><button class="btn ghost" id="share">Customer link</button></div></div>
-<div id="setup" class="card" hidden><div class="small dim" style="font-weight:700;letter-spacing:.06em">MERCHANT SETUP · STEP 1 OF 3</div><h2>Load your bank statement</h2><p class="dim">Export a CSV from net banking (Date, Narration, Withdrawal, Deposit). It stays in this desk. No account login needed.</p>
-<div class="row"><input type="file" id="file" accept=".csv,text/csv"><button class="btn" id="up">Load statement</button><button class="btn ghost" id="samp">Use a sample statement</button></div><div class="err" id="serr"></div></div>
+<div id="setup" class="card" hidden><div class="small dim" style="font-weight:700;letter-spacing:.06em">MERCHANT SETUP · STEP 1 OF 3</div><h2>Load your bank statement</h2><p class="dim">Export from net banking as CSV, XLS or XLSX (Date, Narration, Withdrawal, Deposit). ICICI XLS works. It stays in this desk. No account login needed.</p>
+<div class="row"><input type="file" id="file" accept=".csv,.xls,.xlsx,text/csv"><button class="btn" id="up">Load statement</button><button class="btn ghost" id="samp">Use a sample statement</button></div><div class="err" id="serr"></div></div>
 <div id="main" hidden>
 <div class="card" id="onb" style="margin-bottom:14px"><div class="small dim" style="font-weight:700;letter-spacing:.06em">MERCHANT SETUP · STEPS 2 AND 3</div><h2 style="margin:4px 0 6px">Your desk is live. Now let customers reach it.</h2>
 <p class="dim" style="margin:0 0 10px">Give customers either link. Both check their message against the statement you loaded and land in the inbox below.</p>
@@ -65,7 +65,7 @@ async function run(body){$('#terr').textContent='';$('#send').disabled=true;$('#
 $('#send').onclick=()=>{const t=$('#t').value.trim();if(t)run({kind:'text',text:t})};
 $('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>4e6){$('#terr').textContent='Over 4 MB';return}const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));run({kind:f.type.startsWith('audio')?'voice':'image',base64:btoa(s),filename:f.name,format:f.name.split('.').pop()})};
 const setCsv=async t=>{try{$('#serr').textContent='';await api('POST','/statement',{csv:t});await load()}catch(x){$('#serr').textContent=x.message}};
-$('#up').onclick=async()=>{const f=$('#file').files[0];if(!f){$('#serr').textContent='Pick a CSV file first.';return}setCsv(await f.text())};
+$('#up').onclick=async()=>{const f=$('#file').files[0];if(!f){$('#serr').textContent='Pick a CSV file first.';return}if(/\.xlsx?$/i.test(f.name)){if(f.size>3e6){$('#serr').textContent='Over 3 MB';return}const b=new Uint8Array(await f.arrayBuffer());let z='';for(let i=0;i<b.length;i+=8192)z+=String.fromCharCode.apply(null,b.subarray(i,i+8192));try{$('#serr').textContent='';await api('POST','/statement',{xls_base64:btoa(z)});await load()}catch(x){$('#serr').textContent=x.message}return}setCsv(await f.text())};
 $('#samp').onclick=async()=>{try{await api('POST','/sample',{});await load()}catch(x){$('#serr').textContent=x.message}};
 $('#restat').onclick=()=>{$('#setup').hidden=false;$('#main').hidden=true};
 $('#copyr').onclick=()=>navigator.clipboard.writeText($('#recov').value).then(()=>toast('Private link copied'));
