@@ -4,6 +4,7 @@
 **Input:** Text (English, Hindi, Hinglish), a Hindi voice note, a photo of a UPI receipt, and a bank statement CSV. Four formats, three languages.
 **Action:** Match the payment with a confidence score, apply the RBI refund rules, write a reply in the sender's language, run a guard model on it, and queue money cases for a person to approve with a ready complaint letter to the bank.
 **Demo video:** https://github.com/Ankur2606/miku-pay-desk/blob/main/docs/miku-pay-desk-demo.mp4 (screen recording of the live demo with the SIE trace visible)
+**Telegram bot on a real phone:** https://github.com/Ankur2606/miku-pay-desk/blob/main/docs/miku-pay-desk-telegram.mp4 (screen recording of @MikuDesk_bot: text, receipt photo, Hindi voice note)
 **Proof:** `out/RESULTS.md` has real JSON for five cases, `npm test` runs 8 rule and parser tests, and the live product runs the same code: https://miku-pay-desk.netlify.app
 **Known limits:** the ledger, merchant names and amounts are a synthetic sample ledger, and approvals do not move real money. Reading, matching and replies run for real on Superlinked SIE models. The demo page is at /try and has a Record button that records from the microphone. The Telegram bot (@MikuDesk_bot) runs the same pipeline, and its end to end delivery to a real chat was tested only by a signed webhook call, not by a person.
 
