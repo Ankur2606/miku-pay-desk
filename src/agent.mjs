@@ -80,7 +80,7 @@ export async function extractFields(text, today, trace, { useNer = true } = {}) 
   if (amt) (f.amount = Number(amt[1].replace(/,/g, ""))), (f.source.amount = "regex");
   else if (spokenAmount(text)) (f.amount = spokenAmount(text)), (f.source.amount = "regex");
   else { const bare = text.match(/\b(\d{3,6}(?:,\d{3})*)\b/); if (bare) (f.amount = Number(bare[1].replace(/,/g, ""))), (f.source.amount = "regex"); }
-  const u = text.match(/\b(\d{12})\b/);
+  const u = text.match(/(?:transaction|txn|reference|ref|utr)\s*(?:id|no\.?|number)?\s*[:#\-]?\s*(\d{12})(?![\d@])/i) ?? text.match(/(?<![\d@])(\d{12})(?![\d@])/);
   if (u) (f.utr = u[1]), (f.source.utr = "regex");
   const code = text.match(/(?:error code|code)\D{0,6}\b([A-Z]{1,2}\d{0,2}|\d{2})\b/i);
   if (code) (f.error_code = code[1].toUpperCase()), (f.source.error_code = "regex");
@@ -279,7 +279,12 @@ export async function handle(input, ctx) {
   const lang = detectLang(inb.text);
   const fields = await extractFields(inb.text, ledger.today, trace);
   const match = await matchLedger(fields, inb.text, ledger, trace);
-  const decision = decide(match, policy, ledger);
+  let decision = decide(match, policy, ledger);
+  // The receipt itself says the money was not debited. Trust it unless the statement shows a matching debit.
+  if (/(?:not|n't)\s+(?:been\s+)?(?:debited|deducted)|has\s+not\s+been\s+(?:debited|charged)/i.test(inb.text) && !(match.status === "MATCH" && match.txn?.status === "debited")) {
+    trace.push("receipt text says the money was not debited, and the statement shows no matching debit");
+    decision = { action: "NO_DEBIT", amount: fields.amount, date: fields.date, merchant: fields.merchant, reason: "The receipt says the payment failed and the money was not debited, and no matching debit is in the statement.", needs_approval: false };
+  }
   const rep = await reply(decision, lang, trace);
   return {
     input: { format: inb.format, language: lang, text: inb.text.slice(0, 600) },
