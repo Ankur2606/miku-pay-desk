@@ -49,9 +49,10 @@ export default async (req) => {
     if (typeof msg.text === "string") {
       if (msg.text.startsWith("/start")) { await send(chatId, WELCOME); return json({ ok: true, replied: "welcome" }); }
       input = { kind: "text", text: msg.text.slice(0, 20000) };
-    } else if (msg.voice) {
-      if ((msg.voice.file_size ?? 0) > 4_000_000) { await send(chatId, "That voice note is too large. Keep it under 4 MB."); return json({ ok: true, rejected: "too large" }); }
-      input = { kind: "voice", buffer: await getFile(msg.voice.file_id), filename: "voice.oga", language: "hi" };
+    } else if (msg.voice || msg.audio) {
+      const vo = msg.voice ?? msg.audio;
+      if ((vo.file_size ?? 0) > 4_000_000) { await send(chatId, "That voice note is too large. Keep it under 4 MB."); return json({ ok: true, rejected: "too large" }); }
+      input = { kind: "voice", buffer: await getFile(vo.file_id), filename: msg.audio ? (msg.audio.file_name ?? "audio.mp3") : "voice.oga", language: "hi" };
     } else if (msg.photo?.length) {
       const p = msg.photo[msg.photo.length - 1];
       if ((p.file_size ?? 0) > 4_000_000) { await send(chatId, "That photo is too large. Keep it under 4 MB."); return json({ ok: true, rejected: "too large" }); }

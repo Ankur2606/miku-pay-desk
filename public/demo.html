@@ -53,19 +53,20 @@ pre{background:#f3f5fb;color:#27304f}
 .tl i.n{color:var(--dim);background:#eef0f8}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}main>section{min-width:0}pre{max-width:100%;white-space:pre-wrap;word-break:break-word}}
 @media(max-width:560px){header,main,.sie{padding-left:14px;padding-right:14px}.chip{flex:1 1 45%}}
+.rec{background:#fff;color:var(--bad);border:1px solid #f1b8b3}.rec.on{background:var(--bad);color:#fff}#recbox audio{width:100%;margin:6px 0}
 </style>
 </head>
 <body>
 <header>
-<h1>miku <span>Pay Desk</span></h1>
-<div class="sub">A failed payment and refund desk. It reads what people send (text, a voice note, a photo of a receipt, a bank export), finds the right payment in the ledger and says how sure it is, applies the RBI timelines, replies in the sender's language, and waits for a person before any money moves. Built on SIE (Superlinked Inference Engine). Synthetic ledger and sample files.</div>
+<h1><a href="/" style="color:inherit;text-decoration:none">miku <span>Pay Desk</span></a></h1>
+<div class="sub">A failed payment and refund desk. It reads what people send (text, a voice note, a photo of a receipt, a bank export), finds the right payment in the ledger and says how sure it is, applies the RBI timelines, replies in the sender's language, and waits for a person before any money moves. Built on SIE (Superlinked Inference Engine).</div>
 </header>
 <div class="sie"><div class="card"><b>Powered by Superlinked SIE</b> <span class="k">Every step below runs as a call to the Superlinked Inference Engine. The count and the model for each step are shown on every result.</span>
 <div class="chips"><div class="chip">Speech to text<small>openai/whisper-large-v3-turbo</small></div><div class="chip">Receipt OCR<small>zai-org/GLM-OCR</small></div><div class="chip">Entity extraction<small>urchade/gliner_multi-v2.1</small></div><div class="chip">Embeddings<small>BAAI/bge-m3</small></div><div class="chip">Reranker<small>Qwen/Qwen3-Reranker-0.6B</small></div><div class="chip">Guard<small>Qwen/Qwen3Guard-Gen-4B</small></div><div class="chip">Reply<small>Qwen/Qwen3.8-27B-FP8</small></div></div></div></div>
 <main>
 <section>
 <div class="card">
-<h2>Five demo cases</h2>
+<h2>Sample cases</h2>
 <button class="case" data-s="1">1. Hinglish text<small>"Chai Pt pe 349 ka UPI kiya, paisa kat gaya"</small></button>
 <button class="case" data-s="2">2. English text<small>12,500 to Sharma Electrical, over a week ago</small></button>
 <button class="case" data-s="3">3. Hindi voice note<small>ATM cut the money, cash did not come</small></button>
@@ -75,13 +76,13 @@ pre{background:#f3f5fb;color:#27304f}
 <div class="card" style="margin-top:14px">
 <h2>Try your own</h2>
 <textarea id="t" placeholder="Type or paste a message in English, Hindi or Hinglish. Example: bhai kal Zomato pe 1899 ka payment fail hua, paisa kata?"></textarea>
-<button class="go" id="send">Send to the desk</button>
+<button class="go" id="send">Send to the desk</button> <button class="go rec" id="rec" type="button">&#9679; Record voice note</button><div id="recbox" class="k" style="margin-top:8px"></div>
 <div class="file">Voice note (mp3, wav) or receipt photo (png, jpg), up to 4 MB<br><input id="f" type="file" accept="audio/*,image/*"></div>
 </div>
 </section>
 <section id="out"><div class="card"><h2>Result</h2><div class="k">Pick a case. The desk shows each step, the confidence of the match, the rule it applied, the reply, and whether a person has to approve.</div></div></section>
 </main>
-<footer>Today in the demo ledger is 5 Dec 2026. RBI timelines are real (RBI/2019-20/67). Ledger, names and amounts are synthetic. Nothing here moves real money. Superlinked has permission to republish this project as an example.</footer>
+<footer>Runs on a sample ledger. Refund timelines follow RBI circular RBI/2019-20/67. No real money moves.</footer>
 <script>
 const $=s=>document.querySelector(s),out=$('#out');
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -99,7 +100,7 @@ function render(j){
   if(j.rows){h+='<div class="card" style="margin-top:12px"><h2>Debits reconciled</h2>'+j.rows.map(r=>'<div class="row"><span class="pill '+(col[r.decision.action]||'')+'">'+esc(r.decision.action)+'</span> '+esc(r.row.date)+' Rs '+esc(r.row.debit)+' <span class="k">'+esc(r.row.narration.slice(0,38))+'</span></div>').join('')+'</div>'}
   h+='<div class="card" style="margin-top:12px"><h2>Decision</h2><span class="pill '+(col[d.action]||'')+'">'+esc(d.action)+'</span> '+esc(d.rule||d.reason||'')+'<pre>'+esc(JSON.stringify(d,null,1))+'</pre></div>';
   h+='<div class="card" style="margin-top:12px"><h2>Reply in '+esc(j.reply.lang)+'</h2><div class="reply">'+esc(j.reply.text)+'</div><span class="pill '+(g.blocked?'warn':'ok')+'">guard: '+(g.blocked?'draft blocked, safe text sent':'passed')+'</span><span class="k">'+esc(g.model)+'</span></div>';
-  h+='<div class="card" style="margin-top:12px"><h2>Approval</h2>'+(j.approval.required?'<span class="pill warn">'+esc(j.approval.state)+'</span><button class="approve" onclick="this.outerHTML=\'<span class=\\\'pill ok\\\'>approved in the demo, no real money moved</span>\'">Approve as a person</button>':'<span class="pill ok">'+esc(j.approval.state)+'</span>')+'</div>';
+  h+='<div class="card" style="margin-top:12px"><h2>Approval</h2>'+(j.approval.required?'<span class="pill warn">'+esc(j.approval.state)+'</span><button class="approve" onclick="this.outerHTML=\'<span class=\\\'pill ok\\\'>approved, no real money moved</span>\'">Approve as a person</button>':'<span class="pill ok">'+esc(j.approval.state)+'</span>')+'</div>';
   const tl=j.trace.map(t=>{const sie=/SIE/.test(t);return '<div class="tl"><i class="'+(sie?'':'n')+'">'+(sie?'SIE':'RULE')+'</i><span>'+esc(t)+'</span></div>'}).join('');
   h='<div class="card sietrace trace"><div class="head"><h2 style="margin:0">Superlinked SIE trace</h2><span class="big">'+j.meta.sie_calls+' SIE calls &middot; '+(j.meta.ms/1000).toFixed(1)+' s</span></div>'+tl+'</div><div style="height:12px"></div>'+h;
   out.innerHTML=h;
@@ -109,6 +110,22 @@ $('#send').onclick=async()=>{
   const f=$('#f').files[0];
   if(f){const buf=new Uint8Array(await f.arrayBuffer());let s='';for(const x of buf)s+=String.fromCharCode(x);const kind=f.type.startsWith('audio')?'voice':'image';return run({kind,base64:btoa(s),filename:f.name,format:(f.name.split('.').pop()||'png').toLowerCase()})}
   const t=$('#t').value.trim();if(t)run({kind:'text',text:t});
+};
+
+let mr=null,chunks=[],tmr=null,blobRec=null;const recb=$('#rec'),rbox=$('#recbox');
+recb.onclick=async()=>{
+  if(mr&&mr.state==='recording'){mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){rbox.textContent='This browser cannot record. Use the file upload instead.';return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];mr=new MediaRecorder(st);
+    mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=()=>{clearTimeout(tmr);st.getTracks().forEach(t=>t.stop());recb.classList.remove('on');recb.innerHTML='&#9679; Record voice note';
+      blobRec=new Blob(chunks,{type:mr.mimeType||'audio/webm'});const url=URL.createObjectURL(blobRec);
+      rbox.innerHTML='<audio controls src="'+url+'"></audio><button class="go" id="sendrec" type="button">Send this recording</button>';
+      $('#sendrec').onclick=async()=>{const buf=new Uint8Array(await blobRec.arrayBuffer());let b='';for(const x of buf)b+=String.fromCharCode(x);const ext=(blobRec.type.includes('mp4')?'m4a':blobRec.type.includes('ogg')?'ogg':'webm');
+        if(buf.length>3500000){rbox.textContent='Recording is too long. Keep it under about 40 seconds.';return}
+        run({kind:'voice',base64:btoa(b),filename:'recording.'+ext,format:ext,language:'hi'})}};
+    mr.start();recb.classList.add('on');recb.innerHTML='&#9632; Stop recording';rbox.textContent='Recording. Speak in Hindi, Hinglish or English, then press stop.';tmr=setTimeout(()=>{if(mr.state==='recording')mr.stop()},40000)
+  }catch(e){rbox.textContent='Microphone blocked. Allow it in the browser, or use the file upload.'}
 };
 const q=new URLSearchParams(location.search).get('run');if(q)run({sample:Number(q)});
 </script>
