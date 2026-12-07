@@ -71,3 +71,11 @@ summary{min-height:48px;display:flex;align-items:center}
 .hdrbtn,header .btn,.top .btn{min-height:44px}
 }
 @media(max-width:640px){header>a,.nav a{display:inline-flex;align-items:center;min-height:44px}}
+@media(max-width:640px){
+.approve{min-height:46px;padding:10px 20px}
+.dim a[href="/"],p a[href="/"],.sub a[href="/"]{display:inline-block;padding:12px 4px;margin:-12px 0}
+.row:has(#img){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row:has(#img)>*{margin:0!important;min-height:48px;display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box}
+.row:has(#img)>button:last-of-type{grid-column:1/-1}
+}
+@media(max-width:640px){header h1 a,header a:first-child,h1 a{display:inline-flex;align-items:center;min-height:44px}}
