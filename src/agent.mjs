@@ -57,12 +57,28 @@ function parseCsv(t) {
 }
 
 // ---------- extraction: typed fields ----------
+
+// Spoken amounts: "do hazaar", "paanch sau", "दो हज़ार पाँच सौ", "dhai hazaar". Digits are handled by the regexes.
+const NUMW = { ek: 1, एक: 1, do: 2, दो: 2, teen: 3, तीन: 3, char: 4, chaar: 4, चार: 4, paanch: 5, panch: 5, पाँच: 5, पांच: 5, chhe: 6, cheh: 6, छह: 6, छः: 6, saat: 7, सात: 7, aath: 8, आठ: 8, nau: 9, नौ: 9, das: 10, दस: 10, bees: 20, बीस: 20, pachaas: 50, pachas: 50, पचास: 50, dhai: 2.5, ढाई: 2.5, derh: 1.5, dedh: 1.5, डेढ़: 1.5 };
+export function spokenAmount(text) {
+  const m = text.toLowerCase().match(/(?:^|[\s,.])((?:ek|एक|do|दो|teen|तीन|chaar|char|चार|paanch|panch|पाँच|पांच|chhe|cheh|छह|छः|saat|सात|aath|आठ|nau|नौ|das|दस|bees|बीस|pachaas|pachas|पचास|dhai|ढाई|derh|dedh|डेढ़)\s*(?:hazaar|hazar|hajar|हज़ार|हजार|sau|सौ)(?:\s*(?:ek|एक|do|दो|teen|तीन|chaar|char|चार|paanch|panch|पाँच|पांच|chhe|saat|सात|aath|आठ|nau|नौ)?\s*(?:sau|सौ))?)/);
+  if (!m) return null;
+  const toks = m[1].split(/\s+/);
+  let total = 0, cur = null;
+  for (const t of toks) {
+    if (/^(hazaar|hazar|hajar|हज़ार|हजार)$/.test(t)) { total += (cur ?? 1) * 1000; cur = null; }
+    else if (/^(sau|सौ)$/.test(t)) { total += (cur ?? 1) * 100; cur = null; }
+    else if (NUMW[t] != null) cur = NUMW[t];
+  }
+  return total > 0 ? total : null;
+}
+
 export async function extractFields(text, today, trace, { useNer = true } = {}) {
   const f = { amount: null, date: null, merchant: null, utr: null, error_code: null, bank: null, rail_hint: null, source: {} };
   const lower = text.toLowerCase();
   const amt = text.match(/(?:₹|rs\.?|inr)\s*([0-9][0-9,]*(?:\.\d+)?)/i) ?? text.match(/([0-9][0-9,]*(?:\.\d+)?)\s*(?:rs\b|rupay[a-z]*|rupee[a-z]*|ka\b|ke\b)/i);
   if (amt) (f.amount = Number(amt[1].replace(/,/g, ""))), (f.source.amount = "regex");
-  else if (/(?:दो|2)\s*(?:हज़ार|हजार)/.test(text)) (f.amount = 2000), (f.source.amount = "regex");
+  else if (spokenAmount(text)) (f.amount = spokenAmount(text)), (f.source.amount = "regex");
   else { const bare = text.match(/\b(\d{3,6}(?:,\d{3})*)\b/); if (bare) (f.amount = Number(bare[1].replace(/,/g, ""))), (f.source.amount = "regex"); }
   const u = text.match(/\b(\d{12})\b/);
   if (u) (f.utr = u[1]), (f.source.utr = "regex");

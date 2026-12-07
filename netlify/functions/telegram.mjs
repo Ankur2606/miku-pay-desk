@@ -67,6 +67,7 @@ export default async (req) => {
     const result = await handle(input, await loadData());
     let out = result.reply.text;
     if (result.approval?.required) out += "\n\nA person on the team has been asked to approve this. You will hear from us.";
+    console.log(JSON.stringify({ evt: "telegram_result", kind: input.kind, heard: String(result.input?.text ?? "").slice(0, 200), amount: result.fields?.amount ?? null, decision: result.decision?.action, trace: (result.trace ?? []).slice(0, 6).map((l) => String(l).slice(0, 110)) }));
     let delivered = true;
     try { await send(chatId, out); } catch (e) { delivered = false; console.log(JSON.stringify({ evt: "telegram_send_failed", msg: String(e.message).slice(0, 120) })); }
     return json({ ok: true, delivered, decision: result.decision.action, confidence: result.match?.confidence ?? null, reply_source: result.reply.source, trace: result.trace });
