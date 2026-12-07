@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>miku Pay Desk</title>
-<style>
+<style>@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 :root{--bg:#07080f;--ink:#e9ecf6;--dim:#8f96ad;--line:rgba(255,255,255,.09);--acc:#8ab4ff;--ok:#5be3a1;--warn:#ffcf6b;--bad:#ff7a8a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1a2150 0,#07080f 60%) fixed;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 header{padding:22px 20px 6px;max-width:1100px;margin:auto}h1{margin:0;font-size:22px;font-weight:650}h1 span{color:var(--acc)}
@@ -54,6 +54,33 @@ pre{background:#f3f5fb;color:#27304f}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}main>section{min-width:0}pre{max-width:100%;white-space:pre-wrap;word-break:break-word}}
 @media(max-width:560px){header,main,.sie{padding-left:14px;padding-right:14px}.chip{flex:1 1 45%}}
 .rec{background:#fff;color:var(--bad);border:1px solid #f1b8b3}.rec.on{background:var(--bad);color:#fff}#recbox audio{width:100%;margin:6px 0}
+
+/* clay */
+:root{--bg:#eceffa;--ink:#1b1f3b;--dim:#5f6685;--line:rgba(255,255,255,.7);--acc:#5b5ff0;--sh-out:12px 14px 30px rgba(150,158,200,.42),-10px -10px 26px rgba(255,255,255,.95);--sh-sm:6px 8px 16px rgba(150,158,200,.38),-5px -5px 12px rgba(255,255,255,.95);--sh-in:inset 5px 6px 12px rgba(150,158,200,.35),inset -5px -5px 11px rgba(255,255,255,.95)}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1000px 520px at 8% -8%,#dfe3ff 0,transparent 60%),radial-gradient(900px 520px at 100% 0,#f1defa 0,transparent 55%),radial-gradient(800px 600px at 50% 110%,#d9eefa 0,transparent 60%),#eceffa fixed;font-size:15.5px}
+header{padding-top:30px}h1{font-size:28px;font-weight:800;letter-spacing:-.03em}h1 span{background:linear-gradient(135deg,#6a6ff5,#a35cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:15px}
+.card{background:linear-gradient(145deg,#f8f9ff,#eef0fb);border:1px solid rgba(255,255,255,.75);border-radius:28px;padding:22px;box-shadow:var(--sh-out)}
+h2{font-weight:700}
+.case{background:linear-gradient(145deg,#f9faff,#eceffa);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:12px 14px;box-shadow:var(--sh-sm);transition:transform .15s,box-shadow .15s}
+.case:hover{transform:translateY(-2px);background:linear-gradient(145deg,#fff,#eef0fb);border-color:rgba(255,255,255,.8)}.case:active,.case.on{box-shadow:var(--sh-in)}
+textarea{background:#eceffa;border:1px solid rgba(255,255,255,.6);border-radius:20px;box-shadow:var(--sh-in);padding:14px}
+textarea:focus{outline:2px solid rgba(91,95,240,.45);outline-offset:2px}
+button.go,.go{background:linear-gradient(145deg,#7478f6,#5256e6);color:#fff;border-radius:18px;padding:12px 22px;box-shadow:6px 8px 18px rgba(91,95,240,.38),-4px -4px 12px rgba(255,255,255,.9),inset 2px 2px 5px rgba(255,255,255,.35),inset -3px -3px 7px rgba(50,55,190,.35)}
+button.go:active{box-shadow:var(--sh-in)}
+pre{background:#eceffa;box-shadow:var(--sh-in);border-radius:18px;padding:14px}
+.bar{background:#e2e6f5;box-shadow:var(--sh-in);height:9px;border-radius:8px}.bar i{background:linear-gradient(90deg,#7478f6,#b36bf2);border-radius:8px}
+.pill{background:linear-gradient(145deg,#f7f8ff,#e8ebf8);box-shadow:3px 4px 8px rgba(150,158,200,.3),-3px -3px 7px rgba(255,255,255,.9);border:0;padding:3px 12px;font-weight:700}
+.pill.ok{background:linear-gradient(145deg,#e9faf2,#d3f1e3)}.pill.warn{background:linear-gradient(145deg,#fff6df,#ffe9b8)}.pill.bad{background:linear-gradient(145deg,#ffeceb,#fcd7d3)}
+.reply{background:#eceffa;box-shadow:var(--sh-in);border-left:0;border-radius:20px;padding:14px 18px}
+.approve{border-radius:16px;background:linear-gradient(145deg,#fffaf0,#ffefc9);box-shadow:var(--sh-sm);border:0}
+.sie .card{background:linear-gradient(145deg,#f8f9ff,#eaedfb);border:1px solid rgba(255,255,255,.8)}
+.sie b{color:#4a4ede}
+.chip{border:1px solid rgba(255,255,255,.8);background:linear-gradient(145deg,#f9faff,#e9ecf8);border-radius:16px;padding:8px 12px;box-shadow:var(--sh-sm)}
+.sietrace{border:1px solid rgba(255,255,255,.8);background:linear-gradient(145deg,#f1f3ff,#e8ebfa)}
+.big{background:linear-gradient(145deg,#7478f6,#5256e6);box-shadow:3px 4px 10px rgba(91,95,240,.35)}
+.tl{border-top:1px solid rgba(150,158,200,.25)}.tl i{background:linear-gradient(145deg,#eceeff,#d9ddff);color:#4a4ede;border-radius:8px}
+.rec{background:linear-gradient(145deg,#fff,#fbe9e7);color:#c0342b;border:1px solid rgba(255,255,255,.8);box-shadow:var(--sh-sm)}.rec.on{background:linear-gradient(145deg,#e0554b,#c0342b);color:#fff}
 </style>
 </head>
 <body>
