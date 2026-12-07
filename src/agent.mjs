@@ -144,7 +144,8 @@ export async function matchLedger(fields, text, ledger, trace) {
     if (!fields.merchant && emb) agree += 0.3 * Math.max(0, Math.min(1, (emb[i] - 0.3) / 0.5));
     const rerank = rr ? Math.min(1, rr[i] ?? 0) : Math.min(1, agree);
     if (PROBLEM.has(t.status)) agree += 0.05;
-    const confidence = Math.min(0.98, 0.65 * Math.min(1, agree) + 0.35 * rerank);
+    let confidence = Math.min(0.98, 0.65 * Math.min(1, agree) + 0.35 * rerank);
+    if (fields.amount != null && !why.includes("amount")) confidence *= 0.5; // a different amount is never the same payment
     return { id: t.id, confidence: +confidence.toFixed(3), embedding: emb ? +emb[i].toFixed(3) : null, rerank: rr ? +rerank.toFixed(3) : null, why: why.join(" + ") || "weak", txn: t };
   }).sort((a, b) => b.confidence - a.confidence);
   const [a, b] = scored;
