@@ -14,8 +14,8 @@ Superlinked has permission to republish this project as an example.
 
 ## Use it
 
-1. Open https://miku-pay-desk.netlify.app, press "Create my desk". No signup, no card.
-2. Upload a bank statement CSV (Date, Narration, Withdrawal, Deposit columns, any bank), or press "Use a sample statement" ([SYNTHETIC] data).
+1. Open https://miku-pay-desk.netlify.app, press "Create my desk". No signup, no card. The desk opens with the sample statement already loaded and says so at the top, so you can send a message and see a verdict within seconds.
+2. Load your own statement whenever you like, from the setup card or from Desk settings: a CSV with Date, Narration, Withdrawal and Deposit columns, any bank, or an ICICI style XLS. That replaces the sample.
 3. Share the customer link (`/c/<desk id>`). Customers type, record or upload a voice note, or send a receipt photo.
 4. Cases land in your inbox. Non money cases (wait, ask, no match, already reversed) are answered at once. Money cases (refund due, fraud hold) wait for you. You see the evidence, the RBI maths, the match confidence, edit the reply (the guard checks your edit too), then approve or reject. Every step is in a log.
 5. The customer's case page shows the reply and updates when you decide.

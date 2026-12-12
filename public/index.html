@@ -38,7 +38,7 @@
 <script>
 const e=document.getElementById('e');
 if(localStorage.pd_ws){document.getElementById('go').textContent='Open my desk';document.getElementById('go').onclick=()=>location.href='/desk.html'}
-else document.getElementById('go').onclick=async()=>{try{const r=await fetch('/api/ws',{method:'POST',body:JSON.stringify({name:'My desk'})});const j=await r.json();if(!r.ok)throw new Error(j.error);localStorage.pd_ws=j.id;localStorage.pd_tok=j.token;location.href='/desk.html'}catch(x){e.textContent=x.message}};
+else document.getElementById('go').onclick=async()=>{const b=document.getElementById('go');if(b.dataset.busy)return;b.dataset.busy='1';const was=b.textContent;b.textContent='Creating your desk...';e.textContent='';try{const r=await fetch('/api/ws',{method:'POST',body:JSON.stringify({name:'My desk'})});const j=await r.json();if(!r.ok)throw new Error(r.status===429?'Too many new desks from this network in the last minute. Wait a minute and press again.':j.error);localStorage.pd_ws=j.id;localStorage.pd_tok=j.token;location.href='/desk.html'}catch(x){e.textContent=x.message;b.textContent=was;delete b.dataset.busy}};
 </script><script>(()=>{const de=document.documentElement;de.classList.add('js');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sections=[...document.querySelectorAll('.card')];sections.forEach(c=>c.classList.add('reveal'));
 if(rm){sections.forEach(c=>c.classList.add('in'))}

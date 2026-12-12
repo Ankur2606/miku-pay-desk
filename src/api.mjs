@@ -34,9 +34,12 @@ export async function route(req) {
       if (limited(ip, "mk", 5)) return json({ error: "Too many new workspaces. Try again in a minute." }, 429);
       const b = await req.json().catch(() => ({}));
       const id = rid(9), token = randomBytes(24).toString("base64url");
-      const ws = { id, name: String(b.name || "My desk").slice(0, 60), token_hash: sha(token), created: new Date().toISOString(), ledger: null };
+      // A new desk opens with the sample statement already loaded, so the first screen a stranger sees is a working desk.
+      const sample = statementToLedger(await readFile(projectPath("public/sample-statement.csv"), "utf8"), { today: todayIST() });
+      sample.note = "[SYNTHETIC] sample statement";
+      const ws = { id, name: String(b.name || "My desk").slice(0, 60), token_hash: sha(token), created: new Date().toISOString(), ledger: sample };
       await setJSON(`ws/${id}`, ws);
-      return json({ id, token, name: ws.name });
+      return json({ id, token, name: ws.name, sample: true });
     }
     // customer intake (public)
     if (m === "POST" && p[0] === "c" && p[1]) {
@@ -63,7 +66,7 @@ export async function route(req) {
         await deleteJSON(`ws/${ws.id}`);
         return json({ ok: true, removed: keys.length });
       }
-      if (m === "GET" && !sub) return json({ id: ws.id, name: ws.name, created: ws.created, has_ledger: !!ws.ledger, stats: ws.ledger?.stats ?? null, today: ws.ledger?.today ?? null, merchants: ws.ledger?.merchants.length ?? 0 });
+      if (m === "GET" && !sub) return json({ id: ws.id, name: ws.name, created: ws.created, has_ledger: !!ws.ledger, sample: !!ws.ledger?.note?.includes("SYNTHETIC"), stats: ws.ledger?.stats ?? null, today: ws.ledger?.today ?? null, merchants: ws.ledger?.merchants.length ?? 0 });
       if (m === "POST" && sub === "statement") {
         const b = await req.json();
         let csv = b.csv;
