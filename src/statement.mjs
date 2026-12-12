@@ -55,6 +55,36 @@ function cleanName(n) {
   return name.replace(/\s+/g, " ").trim().replace(/\b([A-Za-z])([A-Za-z]*)/g, (_, a, b) => a.toUpperCase() + b.toLowerCase()).slice(0, 40) || "Unknown";
 }
 
+// A credit is a reversal candidate when the amount matches and it lands on the same day or later.
+// A shared UTR or a reversal word in the narration makes a pair stronger, but neither is required,
+// because real banks write a reversal as a plain credit with its own narration.
+const REVERSAL_WINDOW_DAYS = 10;
+const dayGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+function reversalScore(debit, credit) {
+  if (!credit.credit || !debit.debit) return 0;
+  if (credit.date < debit.date) return 0;
+  const gap = dayGap(debit.date, credit.date);
+  if (gap > REVERSAL_WINDOW_DAYS) return 0;
+  if (Math.abs(credit.credit - debit.debit) >= 0.5) return 0;
+  let s = 1 + 1 / (1 + gap);
+  if (debit.utr && credit.narr.includes(debit.utr)) s += 100;
+  if (/\b(REV|REVERSAL|REFUND|RETURN|FAILED)\b/i.test(credit.narr)) s += 10;
+  return s;
+}
+// One credit can reverse one debit, never several. Strongest pairs are made first,
+// so a debit with a shared UTR or a named reversal takes the credit before a weaker claim does.
+function pairReversals(debits, credits) {
+  const ranked = debits
+    .map((d) => ({ d, list: credits.map((c) => ({ c, s: reversalScore(d, c) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s) }))
+    .sort((a, b) => (b.list[0]?.s ?? 0) - (a.list[0]?.s ?? 0));
+  const used = new Set(), out = new Map();
+  for (const r of ranked) {
+    const pick = r.list.find((x) => !used.has(x.c));
+    if (pick) { used.add(pick.c); out.set(r.d, pick.c); }
+  }
+  return out;
+}
+
 export function statementToLedger(text, { today } = {}) {
   const rows = parseCsv(text);
   let hi = rows.findIndex((r) => { const c = findCols(r); return c.date >= 0 && c.narr >= 0 && (c.debit >= 0 || c.amount >= 0); });
@@ -74,12 +104,13 @@ export function statementToLedger(text, { today } = {}) {
   if (!entries.length) throw new Error("No transactions found in this file.");
   const merchants = [], mid = new Map(), txs = [];
   const credits = entries.filter((e) => e.credit);
+  const pairs = pairReversals(entries.filter((e) => e.debit), credits);
   let k = 0;
   for (const e of entries) {
     if (!e.debit) continue;
     const name = cleanName(e.narr), key = name.toLowerCase();
     if (!mid.has(key)) { const id = "M-" + String(mid.size + 1).padStart(2, "0"); mid.set(key, id); const alias = [key, key.replace(/\s/g, ""), ...(e.narr.match(/[\w.]+@[\w]+/) ?? []).map((v) => v.toLowerCase())]; merchants.push({ id, name, aliases: [...new Set(alias)] }); }
-    const rev = credits.find((cr) => cr.date >= e.date && Math.abs(cr.credit - e.debit) < 0.5 && ((e.utr && cr.narr.includes(e.utr)) || /\b(REV|REVERSAL|REFUND|RETURN|FAILED)/i.test(cr.narr)));
+    const rev = pairs.get(e);
     k++;
     txs.push({ id: "T-" + String(k).padStart(4, "0"), date: e.date, rail: railOf(e.narr), amount: e.debit, merchant_id: mid.get(key), utr: e.utr ?? "", bank: "", status: rev ? "reversed" : "debited", reversed_on: rev?.date ?? null, note: e.narr.slice(0, 80) });
   }

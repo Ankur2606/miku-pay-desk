@@ -20,28 +20,28 @@
  },
  "match": {
   "status": "MATCH",
-  "confidence": 0.961,
+  "confidence": 0.98,
   "matched_txn": "T-9005",
   "candidates": [
    {
     "id": "T-9005",
-    "confidence": 0.961,
+    "confidence": 0.98,
     "embedding": 0.68,
-    "rerank": null,
+    "rerank": 1,
     "why": "amount + date"
    },
    {
     "id": "T-9002",
-    "confidence": 0.625,
+    "confidence": 0.756,
     "embedding": 0.675,
-    "rerank": null,
+    "rerank": 1,
     "why": "amount"
    },
    {
     "id": "T-9006",
-    "confidence": 0.477,
+    "confidence": 0.325,
     "embedding": 0.594,
-    "rerank": null,
+    "rerank": 0.971,
     "why": "date"
    }
   ]
@@ -77,12 +77,12 @@
  },
  "trace": [
   "extract -> SIE entity model (urchade/gliner_multi-v2.1): 2 entities",
-  "match: SIE unavailable (SIE 404 {\"detail\":{\"code\":\"MODEL_NOT_FOUND\",\"message\":\"Model), field agreement only",
-  "match: T-9005 at 0.961 (amount + date), next best 0.625",
+  "match -> SIE embeddings (BAAI/bge-m3) + reranker (Qwen/Qwen3-Reranker-0.6B) over 10 ledger rows",
+  "match: T-9005 at 0.98 (amount + date), next best 0.756",
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2896,
-  "sie_calls": 4
+  "ms": 2887,
+  "sie_calls": 5
  }
 }

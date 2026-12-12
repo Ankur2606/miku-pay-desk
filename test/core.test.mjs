@@ -19,6 +19,24 @@ test("statement: finds columns, handles quoted amounts, spots a reversal", () =>
   assert.equal(l.transactions.find((t) => t.utr === "633661207745").status, "reversed");
   assert.equal(l.transactions[0].amount, 12500);
 });
+test("statement: a plain same day credit reverses a debit with no reversal word", () => {
+  const csv = ["Date,Narration,Withdrawal,Deposit",
+    "19/11/26,EBA/EQ Trade 19NOV/20261119171443,18127.40,0.00",
+    "19/11/26,EBA/EQ Margin 19NOV/20261119183704,0.00,18127.40"].join("\n");
+  const l = statementToLedger(csv, { today: "2026-12-12" });
+  assert.equal(l.stats.reversed, 1);
+  assert.equal(l.transactions[0].status, "reversed");
+  assert.equal(l.transactions[0].reversed_on, "2026-11-19");
+});
+test("statement: one credit reverses one debit, not two", () => {
+  const csv = ["Date,Narration,Withdrawal,Deposit",
+    "05/11/26,ATM WDL HDFC 0011,500.00,0.00",
+    "05/11/26,ATM WDL HDFC 0012,500.00,0.00",
+    "05/11/26,ATM CR ADJ,0.00,500.00"].join("\n");
+  const l = statementToLedger(csv, { today: "2026-12-12" });
+  assert.equal(l.stats.debits, 2);
+  assert.equal(l.stats.reversed, 1);
+});
 test("statement: refuses a file with no recognisable columns", () => {
   assert.throws(() => statementToLedger("a,b\n1,2"), /Could not find/);
 });

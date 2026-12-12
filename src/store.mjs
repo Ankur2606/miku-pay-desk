@@ -1,5 +1,5 @@
 // Storage: Netlify Blobs in production, a JSON file folder when run locally (npm run dev, tests).
-import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 
 async function blobStore() {
@@ -21,6 +21,11 @@ export async function setJSON(key, value) {
   const f = path.join(LOCAL, safe(key) + ".json");
   await mkdir(path.dirname(f), { recursive: true });
   await writeFile(f, JSON.stringify(value));
+}
+export async function deleteJSON(key) {
+  const b = await blobStore();
+  if (b) return void (await b.delete(key));
+  try { await rm(path.join(LOCAL, safe(key) + ".json"), { force: true }); } catch {}
 }
 export async function list(prefix) {
   const b = await blobStore();

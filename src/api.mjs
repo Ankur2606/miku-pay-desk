@@ -5,7 +5,7 @@ import { handle, loadData, projectPath } from "./agent.mjs";
 import { statementToLedger } from "./statement.mjs";
 import { xlsToCsv } from "./xls.mjs";
 import { escalationLetter } from "./escalation.mjs";
-import { getJSON, setJSON, list } from "./store.mjs";
+import { getJSON, setJSON, deleteJSON, list } from "./store.mjs";
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const sha = (s) => createHash("sha256").update(s).digest("hex");
@@ -56,6 +56,13 @@ export async function route(req) {
       const ws = await auth(req, p[1]);
       if (!ws) return json({ error: "Sign in again: wrong or missing desk key." }, 401);
       const sub = p[2];
+      // Delete the whole desk: every saved message, every mirrored link, then the desk record.
+      if (m === "DELETE" && !sub) {
+        const keys = await list(`wscase/${ws.id}/`);
+        for (const k of keys) { const c = await getJSON(k); if (c?.token) await deleteJSON(`case/${c.token}`); await deleteJSON(k); }
+        await deleteJSON(`ws/${ws.id}`);
+        return json({ ok: true, removed: keys.length });
+      }
       if (m === "GET" && !sub) return json({ id: ws.id, name: ws.name, created: ws.created, has_ledger: !!ws.ledger, stats: ws.ledger?.stats ?? null, today: ws.ledger?.today ?? null, merchants: ws.ledger?.merchants.length ?? 0 });
       if (m === "POST" && sub === "statement") {
         const b = await req.json();

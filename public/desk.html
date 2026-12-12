@@ -17,7 +17,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}.back{display:none}
 <div class="layout" id="lay"><div class="listcol"><div class="tabs" id="tabs"></div><div id="list"></div>
 <div class="card" style="margin-top:12px"><b>Try a message yourself</b><textarea id="t" placeholder="Type like a customer would. Hinglish works: Sharma ko 12500 bheja tha, paisa kat gaya"></textarea><div class="row"><button class="btn" id="send">Run it</button><label class="btn ghost" style="margin:0">Photo or voice<input type="file" id="f" accept="image/*,audio/*" hidden></label></div><div class="err" id="terr"></div></div></div>
 <div class="detailcol" id="detail"><div class="card dim">Pick a case on the left.</div></div></div>
-<details class="card" style="margin-top:16px"><summary>Desk settings</summary><p class="small dim">Open this desk on another device with this private link. Anyone with it can run your desk, so keep it to yourself.</p><div class="row"><input type="text" id="recov" readonly><button class="btn ghost" id="copyr">Copy</button></div><p class="small"><button class="btn ghost" id="restat">Replace statement</button></p></details>
+<details class="card" style="margin-top:16px"><summary>Desk settings</summary><p class="small dim">Open this desk on another device with this private link. Anyone with it can run your desk, so keep it to yourself.</p><div class="row"><input type="text" id="recov" readonly><button class="btn ghost" id="copyr">Copy</button></div><p class="small"><button class="btn ghost" id="restat">Replace statement</button></p><p class="small dim">Deleting the desk removes the statement you loaded and every message on it. It cannot be undone.</p><p class="small"><button class="btn ghost" id="burn">Delete this desk and its statement</button></p></details>
 </div><div style="height:50px"></div></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -69,6 +69,7 @@ const setCsv=async t=>{try{$('#serr').textContent='';await api('POST','/statemen
 $('#up').onclick=async()=>{const f=$('#file').files[0];if(!f){$('#serr').textContent='Pick a CSV file first.';return}if(/\.xlsx?$/i.test(f.name)){if(f.size>3e6){$('#serr').textContent='Over 3 MB';return}const b=new Uint8Array(await f.arrayBuffer());let z='';for(let i=0;i<b.length;i+=8192)z+=String.fromCharCode.apply(null,b.subarray(i,i+8192));try{$('#serr').textContent='';await api('POST','/statement',{xls_base64:btoa(z)});await load()}catch(x){$('#serr').textContent=x.message}return}setCsv(await f.text())};
 $('#samp').onclick=async()=>{try{await api('POST','/sample',{});await load()}catch(x){$('#serr').textContent=x.message}};
 $('#restat').onclick=()=>{$('#setup').hidden=false;$('#main').hidden=true};
+$('#burn').onclick=async()=>{if(!confirm('Delete this desk, its statement and every message on it? This cannot be undone.'))return;try{await api('DELETE','')}catch(x){toast(x.message);return}localStorage.removeItem('pd_ws');localStorage.removeItem('pd_tok');toast('Desk deleted');location.href='/'};
 $('#copyr').onclick=()=>navigator.clipboard.writeText($('#recov').value).then(()=>toast('Private link copied'));
 const TGL=()=>'https://t.me/MikuDesk_bot?start='+WS,WEBL=()=>location.origin+'/c/'+WS;
 const cp=(t,m)=>navigator.clipboard.writeText(t).then(()=>toast(m));

@@ -27,28 +27,28 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "match": {
   "status": "MATCH",
-  "confidence": 0.961,
+  "confidence": 0.98,
   "matched_txn": "T-9005",
   "candidates": [
    {
     "id": "T-9005",
-    "confidence": 0.961,
+    "confidence": 0.98,
     "embedding": 0.68,
-    "rerank": null,
+    "rerank": 1,
     "why": "amount + date"
    },
    {
     "id": "T-9002",
-    "confidence": 0.625,
+    "confidence": 0.756,
     "embedding": 0.675,
-    "rerank": null,
+    "rerank": 1,
     "why": "amount"
    },
    {
     "id": "T-9006",
-    "confidence": 0.477,
+    "confidence": 0.325,
     "embedding": 0.594,
-    "rerank": null,
+    "rerank": 0.971,
     "why": "date"
    }
   ]
@@ -84,13 +84,13 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "trace": [
   "extract -> SIE entity model (urchade/gliner_multi-v2.1): 2 entities",
-  "match: SIE unavailable (SIE 404 {\"detail\":{\"code\":\"MODEL_NOT_FOUND\",\"message\":\"Model), field agreement only",
-  "match: T-9005 at 0.961 (amount + date), next best 0.625",
+  "match -> SIE embeddings (BAAI/bge-m3) + reranker (Qwen/Qwen3-Reranker-0.6B) over 10 ledger rows",
+  "match: T-9005 at 0.98 (amount + date), next best 0.756",
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2896,
-  "sie_calls": 4
+  "ms": 2887,
+  "sie_calls": 5
  }
 }
 ```
@@ -127,21 +127,21 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
     "id": "T-9001",
     "confidence": 0.98,
     "embedding": 0.72,
-    "rerank": null,
+    "rerank": 1,
     "why": "amount + date + merchant name"
    },
    {
-    "id": "T-9003",
-    "confidence": 0.033,
-    "embedding": 0.417,
-    "rerank": null,
+    "id": "T-9005",
+    "confidence": 0.017,
+    "embedding": 0.423,
+    "rerank": 0.007,
     "why": "weak"
    },
    {
-    "id": "T-9005",
-    "confidence": 0.033,
-    "embedding": 0.423,
-    "rerank": null,
+    "id": "T-9009",
+    "confidence": 0.017,
+    "embedding": 0.483,
+    "rerank": 0.006,
     "why": "weak"
    }
   ]
@@ -180,13 +180,13 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "trace": [
   "extract -> SIE entity model (urchade/gliner_multi-v2.1): 3 entities",
-  "match: SIE unavailable (SIE 404 {\"detail\":{\"code\":\"MODEL_NOT_FOUND\",\"message\":\"Model), field agreement only",
-  "match: T-9001 at 0.98 (amount + date + merchant name), next best 0.033",
+  "match -> SIE embeddings (BAAI/bge-m3) + reranker (Qwen/Qwen3-Reranker-0.6B) over 10 ledger rows",
+  "match: T-9001 at 0.98 (amount + date + merchant name), next best 0.017",
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2428,
-  "sie_calls": 4
+  "ms": 2626,
+  "sie_calls": 5
  }
 }
 ```
@@ -215,28 +215,28 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "match": {
   "status": "AMBIGUOUS",
-  "confidence": 0.889,
+  "confidence": 0.927,
   "matched_txn": null,
   "candidates": [
    {
     "id": "T-9007",
-    "confidence": 0.889,
+    "confidence": 0.927,
     "embedding": 0.615,
-    "rerank": null,
+    "rerank": 0.999,
     "why": "amount + date"
    },
    {
     "id": "T-9003",
-    "confidence": 0.624,
+    "confidence": 0.766,
     "embedding": 0.619,
-    "rerank": null,
+    "rerank": 0.998,
     "why": "amount"
    },
    {
     "id": "T-9010",
-    "confidence": 0.417,
+    "confidence": 0.295,
     "embedding": 0.495,
-    "rerank": null,
+    "rerank": 0.908,
     "why": "date"
    }
   ]
@@ -262,7 +262,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "reply": {
   "lang": "hi",
-  "text": "आपके खाते में 1 दिसंबर और 4 दिसंबर को दो बार 2000 रुपये का भुगतान दर्ज हुआ है। कृपया बताएं कि आप किस लेनदेन के बारे में पूछना चाहते हैं? मैं बिना पुष्टि के कोई अनुमान नहीं लगाऊंगा।",
+  "text": "आपके खाते में 1 दिसंबर और 4 दिसंबर को दो बार 2000 रुपये का भुगतान दर्ज हुआ है। कृपया बताएं कि आप किस लेनदेन के बारे में पूछ रहे हैं? मैं बिना स्पष्ट जानकारी के अंदाज़ा नहीं लगा सकता।",
   "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
   "guard": {
    "model": "Qwen/Qwen3Guard-Gen-4B",
@@ -279,13 +279,13 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  "trace": [
   "voice note -> SIE speech to text (openai/whisper-large-v3-turbo): \" नमस्ते मैंने कल ATM से 2000 रुपए निकालने की कोशिश की थी पैसे मेरे खाते से कट गए लेकिन कैश\"",
   "extract -> SIE entity model (urchade/gliner_multi-v2.1): 3 entities",
-  "match: SIE unavailable (SIE 404 {\"detail\":{\"code\":\"MODEL_NOT_FOUND\",\"message\":\"Model), field agreement only",
+  "match -> SIE embeddings (BAAI/bge-m3) + reranker (Qwen/Qwen3-Reranker-0.6B) over 10 ledger rows",
   "match: T-9007 and T-9003 are both plausible, asking instead of picking",
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 4350,
-  "sie_calls": 5
+  "ms": 4479,
+  "sie_calls": 6
  }
 }
 ```
@@ -341,7 +341,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
  },
  "reply": {
   "lang": "en",
-  "text": "We placed a hold on your Zomato payment of 1899 from December 2, 2026. I cannot take this further myself. I have passed it to our specialist team, and they will contact you.",
+  "text": "We placed a hold on your 1899 Zomato charge from December 2, 2026. I cannot take this further myself. I have passed it to our specialist team, and they will contact you.",
   "source": "sie chat (Qwen/Qwen3.8-27B-FP8)",
   "guard": {
    "model": "Qwen/Qwen3Guard-Gen-4B",
@@ -362,7 +362,7 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
   "guard: passed (SIE Qwen/Qwen3Guard-Gen-4B: Safety: Safe Categories: None Refusal: Yes; house rules clean)"
  ],
  "meta": {
-  "ms": 2147,
+  "ms": 2096,
   "sie_calls": 4
  }
 }
@@ -634,10 +634,10 @@ Five cases, four input formats, two languages. Synthetic ledger. Not a benchmark
   "bank export -> 9 debits reconciled against the ledger by reference number, 4 need action"
  ],
  "meta": {
-  "ms": 1033,
-  "sie_calls": 3
+  "ms": 1204,
+  "sie_calls": 5
  }
 }
 ```
 
-SIE calls: 20, retries: 0, by model: {"urchade/gliner_multi-v2.1":4,"BAAI/bge-m3":5,"BAAI/bge-reranker-v2-m3":5,"Qwen/Qwen3.8-27B-FP8":4,"Qwen/Qwen3Guard-Gen-4B":5,"openai/whisper-large-v3-turbo":1,"zai-org/GLM-OCR":1}
+SIE calls: 25, retries: 0, by model: {"urchade/gliner_multi-v2.1":4,"BAAI/bge-m3":5,"Qwen/Qwen3-Reranker-0.6B":5,"Qwen/Qwen3.8-27B-FP8":4,"Qwen/Qwen3Guard-Gen-4B":5,"openai/whisper-large-v3-turbo":1,"zai-org/GLM-OCR":1}
