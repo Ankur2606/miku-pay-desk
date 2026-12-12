@@ -20,7 +20,7 @@ Superlinked has permission to republish this project as an example.
 4. Cases land in your inbox. Non money cases (wait, ask, no match, already reversed) are answered at once. Money cases (refund due, fraud hold) wait for you. You see the evidence, the RBI maths, the match confidence, edit the reply (the guard checks your edit too), then approve or reject. Every step is in a log.
 5. The customer's case page shows the reply and updates when you decide.
 
-A bank statement does not say whether a payment "failed". The desk reads it as debits and credits. A debit with a matching reversal credit is "already reversed". A debit with none, that the customer says failed, is checked against the RBI turnaround time, and the case says the basis is the customer's claim. That is a real limit, written into every such case.
+A bank statement does not say whether a payment "failed". The desk reads it as debits and credits. A credit that matches a debit on amount and date, within ten days and on or after it, counts as the reversal even when the bank writes it as a plain credit with no reversal word; a shared UTR or a reversal word makes the pair stronger, and one credit can only reverse one debit. A debit with no such credit, that the customer says failed, is checked against the RBI turnaround time, and the case says the basis is the customer's claim. That is a real limit, written into every such case.
 
 ## What it does with the five demo cases (the original sample set)
 
@@ -73,7 +73,7 @@ The key is read only from the environment, on the server (`netlify/functions/des
 
 ## Built and Next
 
-**Built:** desks with private keys, statement import for common bank CSV layouts, customer intake page, staff inbox with approve, edit, reject and an audit log, customer case page, complaint letter template, persistence in Netlify Blobs, rate limits, and the five sample cases on real SIE calls. The staff UI and customer page work on phone and desktop.
+**Built:** desks with private keys, statement import for common bank CSV layouts, customer intake page, staff inbox with approve, edit, reject and an audit log, customer case page, complaint letter template, deleting a desk and everything on it, persistence in Netlify Blobs, rate limits, and the five sample cases on real SIE calls. The staff UI and customer page work on phone and desktop.
 
 **Not built:** no live bank, Razorpay or UPI connection (statements are uploaded by hand), no WhatsApp or email channel yet (customers use the web link or the Telegram bot), no multi user accounts or roles (one private key per desk), no sending of the complaint letter (you copy it). Nothing moves real money: Approve records your decision and releases the reply. All UPI payments are treated as merchant payments (T+5); person to person UPI (T+1) is not told apart yet. The sample statement and sample cases are [SYNTHETIC]. No real customer has used it yet. In the five sample cases the voice note was generated with a text to speech tool and the receipt photo is a generated image. On Dec 7 the Telegram bot was tried on a real phone with a real voice note and a receipt photo, but real bank receipts at volume are untested. English, Hindi and Hinglish only. Five cases are a demo, not a benchmark. Eight unit tests cover the parser, rules, guard and language check; the web UI has no automated tests.
 
