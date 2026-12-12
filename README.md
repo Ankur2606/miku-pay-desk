@@ -10,6 +10,8 @@
 **Proof:** `out/RESULTS.md` has real JSON for five cases, `npm test` runs 8 rule and parser tests, and the live product runs the same code: https://miku-pay-desk.netlify.app
 **Known limits:** the ledger, merchant names and amounts are a synthetic sample ledger, and approvals do not move real money. Reading, matching and replies run for real on Superlinked SIE models. The demo page is at /try and has a Record button that records from the microphone. The Telegram bot (@MikuDesk_bot) runs the same pipeline. It was tested on a real phone on Dec 7 2026 for text, a receipt photo and a spoken Hindi voice note, and the recording is in docs/miku-pay-desk-telegram.mp4. It has not been used by any real merchant.
 
+**Test data:** synthetic or redacted statements only, in every test, demo and recording. Loading a statement sends one line per debit to Superlinked SIE, and those model calls cannot be recalled afterwards. See [docs/TESTING-DATA.md](docs/TESTING-DATA.md).
+
 Superlinked has permission to republish this project as an example.
 
 ## Use it
